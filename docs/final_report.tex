@@ -1,0 +1,136 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{array,tabularx,booktabs}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{ragged2e}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\lstset{basicstyle=\ttfamily\small,frame=single,rulecolor=\color{black!25},columns=fullflexible,breaklines=true}
+\graphicspath{{screenshots/}}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{#1}}}
+\title{CSE 412 Final Report: Phase 3\\Semiconductor Fab Execution Intelligence}
+\author{Team 27\\Ishaan Dixit \quad Suprathik Arram\\Chaitanya Pillai \quad Sophia Wang}
+\date{Fall 2026}
+\begin{document}
+\maketitle
+
+\section*{Submission links}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Video demonstration (YouTube) & \todo{Add the YouTube link before submitting}\\
+Code and database dump (GitHub) & \todo{Add the GitHub repository link before submitting}\\
+Database dump in the repository & \texttt{dump/team27\_fab.dump} (pg\_dump custom format) and \texttt{dump/team27\_fab.sql} (plain SQL)\\
+User manual & \texttt{docs/user\_manual.pdf} (submitted with this report)\\
+\bottomrule
+\end{tabularx}
+
+\section{Overview}
+Fab Execution Intelligence is a web application for the process engineers, operations analysts and maintenance managers named in our Phase 1 proposal. It works directly on the PostgreSQL database built in Phase 2: 18 runs of the Two-Stage Cascade Mini-Fab simulation from the Intel Chip Manufacturing Simulation Dataset, 12 machines, 11,826 machine state intervals and 2,544 wafer buffer snapshots. Users browse and edit every table, see each run as a machine-by-machine state timeline, answer the five proposal requests with their own parameters, compute machine KPIs, run read-only SQL, and ask questions in plain English through an LLM assistant that can only reach the database through three audited tools.
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{01_dashboard.png}
+\caption{The overview for run 12-18-6-1541. The line under the title states the run's main finding.}\end{figure}
+
+\section{Architecture}
+\begin{itemize}
+  \item \textbf{Database.} PostgreSQL 16 with the Phase 2 schema, load scripts and verification unchanged (\texttt{sql/}). \texttt{setup\_db.sh} restores the dump, or rebuilds from the CSVs with \texttt{--csv}, and then runs \texttt{sql/04\_verify.sql}.
+  \item \textbf{Server.} Python 3 and Flask (\texttt{app/app.py}) with server-rendered pages. \texttt{psycopg2} connects through two thread-safe connection pools (\texttt{app/db.py}). The read/write pool serves the edit screens. The read-only pool opens every session with \texttt{default\_transaction\_read\_only=on} and an 8 second \texttt{statement\_timeout}; analytics, the tools and the assistant use only this pool.
+  \item \textbf{Queries.} Every statement is parameterized. The five proposal requests (\texttt{app/analytics.py}) are the Phase 2 queries with their fixed values turned into parameters.
+  \item \textbf{Errors.} PostgreSQL errors are translated by constraint name into plain messages (\texttt{friendly\_error}), so a rejected CHECK, a RESTRICT foreign key or a duplicate key tells the user what to fix.
+  \item \textbf{Charts.} Drawn as SVG on the server (\texttt{app/charts.py}), so the app needs no JavaScript library or internet connection. The IBM Plex fonts are bundled.
+  \item \textbf{Assistant.} \texttt{app/assistant.py} calls any OpenAI-compatible endpoint (NVIDIA NIM by default, as in Phase 2) with three tools: \texttt{get\_database\_schema}, \texttt{execute\_sql\_query} and \texttt{compute\_fab\_kpi}. Each tool result, and nothing else, is passed back to the model; the page shows every call and result under the answer.
+\end{itemize}
+
+\section{How the interface matches the requirements and schema}
+\subsection{Every entity, attribute and relationship}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}YY@{}}
+\toprule
+Schema element & Where the user sees and changes it & Rule the interface demonstrates\\
+\midrule
+\texttt{simulation\_runs} (4 attributes) & Simulation runs list, run page, new and edit forms, delete confirmation & Positive finite horizon and non-blank names (CHECK); load time set by default\\
+\texttt{machines} (3 attributes) & Machines list, new and edit forms & Stage 1 or 2 and type A to G (CHECK)\\
+\texttt{machine\_state\_events} (11 attributes) & State events list with seven filters, event page, new and edit forms, run timelines & Duration computed as end minus start; step derived from the phase; processing and transport time enabled only where they apply; every CHECK reported by name\\
+\texttt{buffer\_transitions} (4 attributes) & Buffer records list, wafer search, snapshot panel and form on the event page & \texttt{text[]} input tokens and \texttt{jsonb} output ports; non-empty snapshot (CHECK)\\
+Run generates events (1:N) & Run page lists and draws its events & Deleting a run shows the cascade count first, then ON DELETE CASCADE removes events and buffers\\
+Machine executes events (1:N) & Machine links filter events; timelines have a lane per machine & Deleting a machine with history is refused (ON DELETE RESTRICT) with an explanation\\
+Event has snapshot (1:0..1) & Event page shows one snapshot or an add button & A second snapshot for the same event is refused (UNIQUE foreign key)\\
+\bottomrule
+\end{tabularx}}
+
+The \textbf{Schema} page draws the relational diagram and lists every column and constraint read live from \texttt{information\_schema} and \texttt{pg\_constraint}, so it always matches the database.
+
+\subsection{The five proposal requests}
+Each request has its own tab under \textbf{Operational requests}, shows its SQL, and exports CSV. With the Phase 2 parameters, the app returns exactly the Phase 2 results:
+
+{\small
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Request & Parameters the user can change & Result with the Phase 2 parameters\\
+\midrule
+1. Idle time by machine & Run & d1 and d2 lead with 49,609.38 units in run 12-18-6-1541\\
+2. Utilization comparison & Run; any set of machines & c1 and c2 both 1.12\% (561.88 busy units over 50,000)\\
+3. Long transfers and prior phase & Threshold; one run or all & 1,606 transfers above 2.10 units\\
+4. Slowest process steps & Number of steps & Steps 5, 1 and 3 (averages 271.363, 235.101, 57.804)\\
+5. Loading with a backed-up buffer & Minimum tokens; one run or all & 424 loading moments with 3 or more wafers waiting\\
+\bottomrule
+\end{tabularx}}
+
+The Phase 2 INSERT, UPDATE and DELETE demonstration is also a feature: \textbf{Analysis window} on a run page copies one machine's states and buffer records up to a chosen time into a new run and sets its horizon to the last copied end. For c1 in run 12-18-6-1541 up to 5,000 it creates 90 events and 35 buffer records and shows c1 at 15.20\% utilization over its active span, matching Phase 2; deleting that run cascades and leaves the 11,826 source events intact.
+
+\subsection{The final-phase plan from Phase 2}
+Our Phase 2 report listed what the final phase still needed. Each item is done:
+\begin{itemize}
+  \item \emph{Integrate the corrected load with the agent's tools}: the tools run against the Phase 2 schema (\texttt{text[]} and \texttt{jsonb} buffers, NULL where not applicable), not the legacy load.
+  \item \emph{Add connection pooling}: two \texttt{ThreadedConnectionPool}s.
+  \item \emph{Return constraints during schema discovery}: \texttt{get\_database\_schema} returns keys and CHECK definitions with the columns.
+  \item \emph{Enforce read-only execution at the connection level}: read-only sessions plus a statement timeout; a data-modifying CTE that passes the SELECT check is still rejected by PostgreSQL.
+  \item \emph{Compare KPI answers with the verified SQL and test empty or invalid requests}: covered by \texttt{tests\_smoke.py} (Section 6).
+\end{itemize}
+
+\section{Interface design}
+The interface is built for people who work in it for long sessions, so it follows the rules of a quiet, data-first application screen (we applied a design review checklist for app screens and fixed every issue its browser inspector measured at desktop, tablet and phone widths):
+\begin{itemize}
+  \item \textbf{One frame, one sheet.} A light sidebar and top bar share one tinted frame; each page sits on a white sheet. There are no shadows, gradients or decorative icons. Every page has one title, a sentence under it about the data, and at most one dark primary button.
+  \item \textbf{Colour only on data.} A single teal marks processing time everywhere (timelines, utilization bars, the phase swatches); loading and unloading take its lighter tint, transport is amber, setup grey, idle a pale track. The same marks appear in tables, so a state reads the same on every page.
+  \item \textbf{The answer first.} The overview states the run's finding in words (``a2 was the busiest machine \ldots''), and every count, total and percentage on it is computed from the same query results.
+  \item \textbf{Honest data states.} Numbers are right-aligned with tabular figures and thousands separators; NULLs appear as a grey dash with a tooltip saying why they do not apply; empty results keep their frame and offer a reset.
+  \item \textbf{Fast navigation.} The top-bar search jumps to any event number, run or machine; every ID in every table links to its record; timeline blocks link to their events.
+  \item \textbf{Safe editing.} Forms pre-fill context, compute derived values, disable fields that do not apply, keep the user's input after an error, and confirm destructive actions with their cascade impact.
+\end{itemize}
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=0.38\textheight,keepaspectratio]{03_run_timeline.png}
+\caption{A run's state timeline, the element unique to this product: one lane per machine, one block per state interval.}\end{figure}
+
+\section{Verification}
+\begin{itemize}
+  \item \texttt{sql/04\_verify.sql} passes on the restored dump (row counts, continuous timelines, utilization bounds, NULL placement, CHECK, foreign key, UNIQUE, RESTRICT and CASCADE behavior).
+  \item \texttt{tests\_smoke.py} checks that all five requests and the KPI tool reproduce the Phase 2 numbers; that the analysis window creates 90 events and 35 buffers at 15.20\% and cascades away; that invalid runs, machines, events and buffers are rejected with the right message; that a used machine cannot be deleted; and that \texttt{DELETE}, multi-statement input, a data-modifying CTE and a 20 second query are all refused by the SQL tool. All checks pass.
+  \item The assistant's tool loop was tested with a stubbed model; its KPI and SQL calls returned the same figures as the verified queries (c1 at 1.12\%, 1,606 long transfers). Live answers depend on the configured LLM and need an API key.
+  \item The main pages were loaded at 1440, 768 and 390 pixels wide in a headless browser with no server errors or horizontal overflow.
+\end{itemize}
+
+\section{Video demonstration}
+The five-minute screen recording (link above) follows \texttt{docs/demo\_script.md}: the overview and timeline, run, machine, event and buffer editing including the CASCADE, RESTRICT and CHECK behavior, all five operational requests, the analysis window, the KPI and read-only SQL tools, the assistant, and the schema page.
+
+\section{Running the application}
+\begin{lstlisting}
+./setup_db.sh     # create cse412_team27 from dump/team27_fab.dump and verify it
+./run_app.sh      # install Python packages on first run; serve http://127.0.0.1:5000
+export LLM_API_KEY=...   # optional, enables the assistant (NVIDIA NIM by default)
+\end{lstlisting}
+Requirements: PostgreSQL 14 or newer and Python 3.10 or newer. The user manual gives every step with screenshots.
+
+\section{Limitations}
+The assistant needs an LLM API key and its wording can vary between runs, although every number it gives comes from a tool result shown on the page. The app has no user accounts; it is meant to run locally against a team database. Coordinator, transducer and generator traces, and separate routing tables, remain outside the four-entity schema, as in Phase 2.
+
+\end{document}

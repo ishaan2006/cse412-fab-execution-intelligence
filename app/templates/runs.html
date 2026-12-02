@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Simulation runs{% endblock %}
+{% block content %}
+<div class="title-row"><div><h1>Simulation runs</h1>
+  <p class="sub">{{ runs|length }} runs of the Two-Stage Cascade Mini-Fab. Deleting a run also deletes its state events and their buffer records.</p></div>
+  <div class="actions"><a class="btn primary" href="{{ url_for('run_new') }}">New run</a></div></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Run</th><th>Configuration</th><th class="n">Horizon</th><th class="n">State intervals</th><th class="n">Buffer records</th>
+    <th class="n">Average utilization</th><th class="n">Loaded</th><th></th></tr></thead>
+  <tbody>{% for r in runs %}
+  <tr><td><a class="id" href="{{ url_for('run_detail', run_id=r.run_id) }}">{{ r.run_id }}</a></td><td>{{ r.configuration_name }}</td>
+    <td class="n">{{ r.total_duration|num }}</td><td class="n">{{ r.events|num }}</td><td class="n">{{ r.buffers|num }}</td>
+    <td class="n">{% if r.avg_util_pct is none %}<span class="dash">–</span>{% else %}{{ r.avg_util_pct|num }}%{% endif %}</td>
+    <td class="n">{{ r.loaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td class="acts"><a class="btn ghost sm" href="{{ url_for('run_edit', run_id=r.run_id) }}">Edit</a>
+      <a class="btn ghost sm" href="{{ url_for('run_delete', run_id=r.run_id) }}">Delete</a></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

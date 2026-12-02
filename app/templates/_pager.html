@@ -1,0 +1,5 @@
+<div class="pager">
+  <span>{{ ((page-1)*50+1)|num if total else 0 }}–{{ [page*50, total]|min|num }} of {{ total|num }}</span>
+  <span>{% if page > 1 %}<a class="btn sm" href="?{{ args|urlencode }}&page={{ page-1 }}">Previous</a>{% endif %}
+  {% if page < pages %}<a class="btn sm" href="?{{ args|urlencode }}&page={{ page+1 }}">Next</a>{% endif %}</span>
+</div>

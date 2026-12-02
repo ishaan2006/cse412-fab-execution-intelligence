@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}KPI and SQL tools{% endblock %}
+{% block content %}
+<div class="title-row"><div><h1>KPI and SQL tools</h1>
+  <p class="sub">The three lookups the assistant uses. They run on a read-only connection that cancels any query after 8 seconds.</p></div></div>
+<nav class="tabs">
+  <a href="{{ url_for('tools_page', tool='kpi') }}" {{ 'aria-selected=true' if tool=='kpi' }}>Machine KPI</a>
+  <a href="{{ url_for('tools_page', tool='sql') }}" {{ 'aria-selected=true' if tool=='sql' }}>Read-only SQL</a>
+  <a href="{{ url_for('tools_page', tool='schema') }}" {{ 'aria-selected=true' if tool=='schema' }}>Schema lookup</a>
+</nav>
+<form method="post" style="margin-bottom:24px">
+  <input type="hidden" name="tool" value="{{ tool }}">
+  {% if tool=='kpi' %}
+  <div class="filters">
+    <label>Run <select name="run_id">{% for r in runs %}<option {{ 'selected' if (f.get('run_id') or '12-18-6-1541')==r }}>{{ r }}</option>{% endfor %}</select></label>
+    <label>Machine <select name="machine_id">{% for m in machines %}<option {{ 'selected' if (f.get('machine_id') or 'c1')==m }}>{{ m }}</option>{% endfor %}</select></label>
+    <button class="btn primary" type="submit">Compute KPI</button></div>
+  {% elif tool=='sql' %}
+  <label class="help" for="sql" style="display:block;margin-bottom:6px">One SELECT statement</label>
+  <textarea class="code" id="sql" name="sql" rows="7">{{ sql or "SELECT machine_id, phase, round(sum(duration)::numeric, 2) AS total_time\nFROM machine_state_events\nWHERE run_id = '12-18-6-1541' AND machine_id IN ('c1', 'c2')\nGROUP BY machine_id, phase\nORDER BY machine_id, total_time DESC" }}</textarea>
+  <div class="form-actions" style="margin-top:12px"><button class="btn primary" type="submit">Run query</button></div>
+  {% else %}
+  <div class="filters"><label>Table <select name="table_name"><option value="">All tables</option>
+    {% for t in ['simulation_runs','machines','machine_state_events','buffer_transitions'] %}<option {{ 'selected' if f.get('table_name')==t }}>{{ t }}</option>{% endfor %}</select></label>
+    <button class="btn primary" type="submit">Look up</button></div>
+  {% endif %}
+</form>
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+{% if result %}
+  {% if tool=='kpi' %}
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Utilization</div><div class="kpi-value">{{ result.utilization_percentage|num }}<small>%</small></div><div class="kpi-cap">busy ÷ observed span</div></div>
+    <div class="kpi"><div class="kpi-label">Busy time</div><div class="kpi-value">{{ result.busy_time|num }}</div><div class="kpi-cap">units processing wafers</div></div>
+    <div class="kpi"><div class="kpi-label">Idle time</div><div class="kpi-value">{{ result.total_idle_time|num }}</div><div class="kpi-cap">units waiting for work</div></div>
+    <div class="kpi"><div class="kpi-label">Observed span</div><div class="kpi-value">{{ result.total_span|num }}</div><div class="kpi-cap">first start to last end</div></div>
+  </div>
+  <p class="note" style="margin-top:12px">Machine {{ result.machine_id }} in run <span class="id">{{ result.run_id }}</span>, over {{ result.events }} state intervals.</p>
+  {% elif tool=='sql' %}
+  <p class="note" style="margin-bottom:8px">{{ result.row_count|num }} row{{ '' if result.row_count==1 else 's' }}{% if result.truncated %}, first 500 shown{% endif %}</p>
+  {% if result.rows %}<div class="table-wrap"><table><thead><tr>{% for c in result.rows[0].keys() %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in result.rows %}<tr>{% for v in r.values() %}<td class="{{ 'n' if v is number }}">{% if v is none %}<span class="dash">–</span>{% else %}{{ v|cell }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+  {% else %}
+  {% for t, d in result.items() %}<section class="panel"><header><h2 class="id" style="font-size:15px">{{ t }}</h2><span class="meta">{{ d.columns|length }} columns, {{ d.constraints|length }} constraints</span></header>
+    <table><thead><tr><th>Column</th><th>Type</th><th>Nullable</th><th>Default</th></tr></thead><tbody>
+    {% for c in d.columns %}<tr><td class="id">{{ c.column_name }}</td><td>{{ c.data_type }}</td><td>{{ c.is_nullable|lower }}</td><td class="id">{{ c.column_default or '' }}</td></tr>{% endfor %}</tbody></table>
+    <details style="margin-top:12px"><summary>Keys and CHECK constraints</summary><table style="margin-top:8px"><tbody>
+    {% for c in d.constraints %}<tr><td style="white-space:nowrap">{{ c.kind|lower }}</td><td class="id">{{ c.definition }}</td></tr>{% endfor %}</tbody></table></details>
+  </section>{% endfor %}
+  {% endif %}
+{% endif %}
+{% endblock %}

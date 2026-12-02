@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New event' if mode=='new' else 'Edit event ' ~ e.event_id }}{% endblock %}
+{% block content %}
+<div class="title-row"><div>
+  <div class="crumb"><a href="{{ url_for('events') }}">State events</a></div>
+  <h1>{{ 'New state event' if mode=='new' else 'Edit event ' ~ e.event_id }}</h1>
+  <p class="sub">Duration is end minus start, and the step comes from the phase (busy_3 is step 3). Processing time is only for busy phases and transport time only for transporting.</p></div></div>
+<form method="post">
+  <div class="form">
+    <label>Run <select name="run_id" required><option value="">Choose a run</option>{% for r in runs %}<option {{ 'selected' if e.run_id==r }}>{{ r }}</option>{% endfor %}</select></label>
+    <label>Machine <select name="machine_id" required><option value="">Choose a machine</option>{% for m in machines %}<option {{ 'selected' if e.machine_id==m }}>{{ m }}</option>{% endfor %}</select></label>
+    <label>Phase <select name="phase" id="phase">{% for p in phases %}<option {{ 'selected' if e.phase==p }}>{{ p }}</option>{% endfor %}</select></label>
+    <label>Source row <input name="source_row" value="{{ e.source_row if e.source_row is not none else '' }}" placeholder="Next free number"></label>
+    <label>Start time <input name="timestamp_start" value="{{ e.timestamp_start if e.timestamp_start is not none else '' }}" required inputmode="decimal"></label>
+    <label>End time <input name="timestamp_end" value="{{ e.timestamp_end if e.timestamp_end is not none else '' }}" required inputmode="decimal"></label>
+    <label>Processing time <input name="processing_time" id="pt" value="{{ e.processing_time if e.processing_time is not none else '' }}" inputmode="decimal"><span class="help">busy_1 to busy_6 only</span></label>
+    <label>Transport time <input name="transport_time" id="tt" value="{{ e.transport_time if e.transport_time is not none else '' }}" inputmode="decimal"><span class="help">transporting only</span></label>
+  </div>
+  <div class="form-actions"><button class="btn primary" type="submit">{{ 'Create event' if mode=='new' else 'Save changes' }}</button>
+    <a class="btn" href="{{ url_for('event_detail', event_id=e.event_id) if mode=='edit' else url_for('events') }}">Cancel</a></div>
+</form>
+<script>
+  const ph = document.getElementById('phase'), pt = document.getElementById('pt'), tt = document.getElementById('tt');
+  function sync() { pt.disabled = !ph.value.startsWith('busy_'); tt.disabled = ph.value !== 'transporting';
+    if (pt.disabled) pt.value = ''; if (tt.disabled) tt.value = ''; }
+  ph.addEventListener('change', sync); sync();
+</script>
+{% endblock %}

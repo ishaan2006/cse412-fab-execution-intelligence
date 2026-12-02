@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ph with context %}
+{% block title %}Event {{ e.event_id }}{% endblock %}
+{% block content %}
+<div class="title-row"><div>
+  <div class="crumb"><a href="{{ url_for('run_detail', run_id=e.run_id) }}">Run {{ e.run_id }}</a> / <a href="{{ url_for('events', run=e.run_id, machine=e.machine_id) }}">{{ e.machine_id }}</a></div>
+  <h1>Event {{ e.event_id }}: {{ e.machine_id }} {{ e.phase }}</h1>
+  <p class="sub">From {{ e.timestamp_start|num(3) }} to {{ e.timestamp_end|num(3) }} on machine {{ e.machine_id }} (stage {{ e.stage_number }}, type {{ e.machine_type }}).</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('event_form', event_id=e.event_id) }}">Edit</a>
+    <form class="inline" method="post" action="{{ url_for('event_delete', event_id=e.event_id) }}"
+          onsubmit="return confirm('Delete event {{ e.event_id }}? Its buffer record is deleted too.')"><button class="btn danger">Delete</button></form></div></div>
+<div class="cols2">
+<section class="panel"><header><h2>State interval</h2></header>
+  <div class="kv">
+    <div>Phase</div><div>{{ ph(e.phase) }}</div>
+    <div>Start</div><div class="num">{{ e.timestamp_start|num(3) }}</div>
+    <div>End</div><div class="num">{{ e.timestamp_end|num(3) }}</div>
+    <div>Duration</div><div class="num">{{ e.duration|num(3) }}</div>
+    <div>Step</div><div>{% if e.step_code is none %}<span class="dash">–</span> <span class="muted">not a processing step</span>{% else %}{{ e.step_code }}{% endif %}</div>
+    <div>Processing time</div><div>{% if e.processing_time is none %}<span class="dash">–</span> <span class="muted">not a processing step</span>{% else %}{{ e.processing_time|num(3) }}{% endif %}</div>
+    <div>Transport time</div><div>{% if e.transport_time is none %}<span class="dash">–</span> <span class="muted">not transporting</span>{% else %}{{ e.transport_time|num(3) }}{% endif %}</div>
+    <div>Source CSV row</div><div class="num">{{ e.source_row }}</div>
+  </div>
+</section>
+<section class="panel"><header><h2>Buffer snapshot</h2>
+  {% if buf %}<span><a class="btn ghost sm" href="{{ url_for('buffer_form', buffer_id=buf.buffer_id) }}">Edit</a>
+    <form class="inline" method="post" action="{{ url_for('buffer_delete', buffer_id=buf.buffer_id) }}"><button class="btn ghost sm">Delete</button></form></span>{% endif %}</header>
+  {% if buf %}
+  <div class="kv">
+    <div>Record</div><div class="id">#{{ buf.buffer_id }}</div>
+    <div>Input buffer i_in</div><div>{% for t in buf.input_tokens %}<span class="tok">{{ t }}</span>{% else %}<span class="dash">–</span>{% endfor %}
+      {% if buf.input_tokens %}<span class="muted">{{ buf.input_tokens|length }} wafer{{ '' if buf.input_tokens|length==1 else 's' }}</span>{% endif %}</div>
+    <div>Output ports</div><div>{% for port, toks in buf.output_tokens.items() %}<div><span class="muted">{{ port }}</span> {% for t in toks %}<span class="tok">{{ t }}</span>{% endfor %}</div>{% else %}<span class="dash">–</span>{% endfor %}</div>
+  </div>
+  {% else %}
+  <div class="empty">No buffer snapshot for this state. Each state can have at most one.<br><br>
+    <a class="btn" href="{{ url_for('buffer_form', event_id=e.event_id) }}">Add a buffer snapshot</a></div>
+  {% endif %}
+</section>
+</div>
+<section class="panel" style="margin-top:24px"><header><h2>States before and after on {{ e.machine_id }}</h2></header>
+  <table><thead><tr><th class="n">Event</th><th>Phase</th><th class="n">Start</th><th class="n">End</th><th class="n">Duration</th></tr></thead>
+  <tbody>{% for n in neighbors %}<tr {% if n.event_id==e.event_id %}style="font-weight:600"{% endif %}>
+    <td class="n"><a class="id" href="{{ url_for('event_detail', event_id=n.event_id) }}">{{ n.event_id }}</a></td><td>{{ ph(n.phase) }}</td>
+    <td class="n">{{ n.timestamp_start|num }}</td><td class="n">{{ n.timestamp_end|num }}</td><td class="n">{{ n.duration|num }}</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endblock %}

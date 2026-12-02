@@ -1,0 +1,8 @@
+{% macro ph(phase) -%}<span class="ph"><i style="background:{{ phase_colors.get(phase, '#999') }}"></i>{{ phase }}</span>{%- endmacro %}
+{% macro opt(v, digits=2) -%}{% if v is none %}<span class="dash" title="NULL: not applicable to this phase">–</span>{% else %}{{ v|num(digits) }}{% endif %}{%- endmacro %}
+{% macro title(h, sub=None, crumb=None) -%}
+<div class="title-row"><div>
+  {% if crumb %}<div class="crumb">{{ crumb|safe }}</div>{% endif %}
+  <h1>{{ h }}</h1>{% if sub %}<p class="sub">{{ sub|safe }}</p>{% endif %}</div>
+  <div class="actions">{{ caller() if caller }}</div></div>
+{%- endmacro %}

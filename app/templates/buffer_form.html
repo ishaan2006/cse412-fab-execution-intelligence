@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New buffer record' if mode=='new' else 'Edit buffer record' }}{% endblock %}
+{% block content %}
+<div class="title-row"><div>
+  <div class="crumb">{% if b.event_id %}<a href="{{ url_for('event_detail', event_id=b.event_id) }}">Event {{ b.event_id }}</a>{% else %}<a href="{{ url_for('buffers') }}">Buffer records</a>{% endif %}</div>
+  <h1>{{ 'New buffer snapshot' if mode=='new' else 'Edit buffer record ' ~ b.buffer_id }}</h1>
+  <p class="sub">A state can have one snapshot, holding at least one waiting wafer or one output port.</p></div></div>
+<form method="post">
+  <div class="form">
+    <label>Event <input name="event_id" value="{{ b.event_id }}" {{ 'readonly' if mode=='edit' }} required></label>
+    <label class="full">Input buffer i_in <input name="input_text" value="{{ b.input_text }}" placeholder="Pb0 Pb1 Pb2">
+      <span class="help">Wafer tokens separated by spaces or commas.</span></label>
+    <label class="full">Output ports (JSON) <textarea class="code" name="output_text" rows="3">{{ b.output_text }}</textarea>
+      <span class="help">For example {"i_2_out": ["Pb0", "Pb1"]}. Use {} for none.</span></label>
+  </div>
+  <div class="form-actions"><button class="btn primary" type="submit">{{ 'Add snapshot' if mode=='new' else 'Save changes' }}</button>
+    <a class="btn" href="{{ url_for('event_detail', event_id=b.event_id) if b.event_id else url_for('buffers') }}">Cancel</a></div>
+</form>
+{% endblock %}

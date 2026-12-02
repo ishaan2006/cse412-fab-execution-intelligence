@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ph with context %}
+{% block title %}Buffer records{% endblock %}
+{% block content %}
+<div class="title-row"><div><h1>Buffer records</h1>
+  <p class="sub">{{ total|num }} snapshots of wafer tokens waiting in a machine's input buffer (i_in) or leaving on its output ports.</p></div></div>
+<form class="filters" method="get" style="margin-bottom:20px">
+  <label>Run <select name="run"><option value="">All runs</option>{% for r in runs %}<option {{ 'selected' if args.get('run')==r }}>{{ r }}</option>{% endfor %}</select></label>
+  <label>Machine <select name="machine"><option value="">All</option>{% for m in machines %}<option {{ 'selected' if args.get('machine')==m }}>{{ m }}</option>{% endfor %}</select></label>
+  <label>At least N waiting <input name="min_tokens" value="{{ args.get('min_tokens','') }}" size="4"></label>
+  <label>Follow a wafer <input name="token" value="{{ args.get('token','') }}" size="7" placeholder="Pb12"></label>
+  <button class="btn" type="submit">Filter</button><a class="btn ghost" href="{{ url_for('buffers') }}">Reset</a>
+</form>
+<div class="table-wrap"><table>
+  <thead><tr><th class="n">Record</th><th class="n">Event</th><th>Run</th><th>Machine</th><th>Phase</th><th class="n">At time</th><th class="n">Waiting</th><th>Input buffer i_in</th><th>Output ports</th></tr></thead>
+  <tbody>{% for b in rows %}
+  <tr><td class="n id">{{ b.buffer_id }}</td><td class="n"><a class="id" href="{{ url_for('event_detail', event_id=b.event_id) }}">{{ b.event_id }}</a></td>
+    <td class="id">{{ b.run_id }}</td><td>{{ b.machine_id }}</td><td>{{ ph(b.phase) }}</td>
+    <td class="n">{{ b.timestamp_start|num }}</td><td class="n">{{ b.input_tokens|length }}</td>
+    <td>{% for t in b.input_tokens %}<span class="tok">{{ t }}</span>{% else %}<span class="dash">–</span>{% endfor %}</td>
+    <td>{% for port, toks in b.output_tokens.items() %}<span class="muted">{{ port }}</span> {% for t in toks %}<span class="tok">{{ t }}</span>{% endfor %}{% else %}<span class="dash">–</span>{% endfor %}</td></tr>
+  {% else %}<tr><td colspan="9"><div class="empty">No buffer records match. <a class="link" href="{{ url_for('buffers') }}">Reset filters</a></div></td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "_pager.html" %}
+{% endblock %}

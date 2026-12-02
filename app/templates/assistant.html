@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Ask the assistant{% endblock %}
+{% block content %}
+<div class="title-row"><div><h1>Ask the assistant</h1>
+  <p class="sub">Ask about runs, machines, idle time, utilization, transfers or buffers. The model can only look things up through the schema, read-only SQL and KPI tools, and every lookup it made is listed under its answer.</p></div>
+  <div class="actions"><span class="pill {{ '' if llm_enabled else 'neg' }}">{{ model if llm_enabled else 'No API key set' }}</span></div></div>
+{% if not llm_enabled %}<p class="note" style="margin:-8px 0 16px">Set LLM_API_KEY (or NVIDIA_API_KEY) and restart the app to turn the assistant on. The <a href="{{ url_for('tools_page') }}">KPI and SQL tools</a> work without it.</p>{% endif %}
+{% if history %}<div class="chat">{% for h in history %}<div class="msg {{ h.role }}">{{ h.content }}</div>{% endfor %}</div>{% endif %}
+<form method="post">
+  {% if not history %}<div class="examples">
+    {% for ex in ['Which machine was idle the longest in run 12-18-6-1541?',
+                 'Compare utilization of c1 and c2 in run 12-18-6-1541.',
+                 'How many transport events took longer than 2.1 time units?',
+                 'Which three process steps have the highest average processing time?',
+                 'In which run did machine d1 have the highest utilization?'] %}
+    <button type="button" class="btn sm" onclick="document.getElementById('q').value=this.innerText;document.getElementById('q').focus()">{{ ex }}</button>{% endfor %}
+  </div>{% endif %}
+  <div class="ask"><input id="q" name="question" placeholder="Which machine was idle the longest in run 12-18-6-1541?" autofocus>
+    <button class="btn primary" type="submit" onclick="this.innerText='Looking it up'">Ask</button>
+    {% if history %}<button class="btn ghost" name="clear" value="1">New conversation</button>{% endif %}</div>
+</form>
+{% if trace %}
+<section class="panel" style="margin-top:24px"><header><h2>Lookups behind the last answer</h2><span class="meta">{{ trace|length }} tool call{{ '' if trace|length==1 else 's' }}</span></header>
+  {% for t in trace %}<details {{ 'open' if loop.first }} style="margin-bottom:8px"><summary><span class="id">{{ t.tool }}</span> {{ t.args|tojson }}</summary>
+    <pre class="sql">{{ t.result|tojson(indent=2) }}</pre></details>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

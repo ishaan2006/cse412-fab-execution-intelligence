@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ph with context %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="title-row">
+  <div>
+    <h1>Run {{ run_id }}</h1>
+    <p class="sub">{% if busiest %}{{ busiest.machine_id }} was the busiest machine, processing wafers {{ busiest.util|num }}% of the run;
+      {{ idle_ties|join(' and ') }} sat idle {{ idlest.idle_pct|num(1) }}% of it.{% endif %}</p>
+  </div>
+  <div class="actions">
+    <form method="get" style="display:flex;gap:8px;align-items:center">
+      <label class="muted" for="run">Run</label>
+      <select id="run" name="run" onchange="this.form.submit()">{% for r in runs %}<option {{ 'selected' if r.run_id==run_id }}>{{ r.run_id }}</option>{% endfor %}</select>
+      <noscript><button class="btn">Show</button></noscript>
+    </form>
+    <a class="btn primary" href="{{ url_for('run_detail', run_id=run_id) }}">Open full timeline</a>
+  </div>
+</div>
+
+<div class="overview">
+  <div class="stack">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Average utilization</div><div class="kpi-value">{{ avg_util|num }}<small>%</small></div>
+        <div class="kpi-cap">busy time ÷ observed span, {{ kpis|length }} machines</div></div>
+      <div class="kpi"><div class="kpi-label">Busiest machine</div><div class="kpi-value">{{ busiest.machine_id }} <small>{{ busiest.util|num }}%</small></div>
+        <div class="kpi-cap">stage {{ busiest.stage_number }}, type {{ busiest.machine_type }}</div></div>
+      <div class="kpi"><div class="kpi-label">State intervals</div><div class="kpi-value">{{ run.events|num }}</div>
+        <div class="kpi-cap">{{ run.buffers|num }} with a buffer snapshot</div></div>
+      <div class="kpi"><div class="kpi-label">Horizon</div><div class="kpi-value">{{ run.total_duration|num(0) }}<small>units</small></div>
+        <div class="kpi-cap">logical simulation time</div></div>
+    </div>
+
+    <section class="panel">
+      <header><h2>What each machine was doing, time 0 to {{ t1|num(0) }}</h2>
+        <a class="link" href="{{ url_for('run_detail', run_id=run_id) }}">Zoom and filter</a></header>
+      <div class="scroll-x">{{ gantt_svg|safe }}</div>
+      <div class="legend" style="margin-top:12px">{{ legend|safe }}</div>
+    </section>
+
+    <section class="panel">
+      <header><h2>Utilization by machine</h2><div class="legend">
+        <span><i style="background:#1b6c80"></i>Busy</span><span><i style="background:#c9e0e6"></i>Loading, unloading, transport, setup</span><span><i style="background:#e9edef"></i>Idle</span></div></header>
+      {{ util_svg|safe }}
+    </section>
+  </div>
+
+  <aside class="rail">
+    <div class="block">
+      <h2>Time by state in this run</h2>
+      <div class="panel" style="padding:4px 16px">
+        <div class="rows">{% for p in phase_mix %}
+          <div class="row"><a href="{{ url_for('events', run=run_id, phase=p.phase) }}">{{ ph(p.phase) }}</a>
+            <div class="r">{{ (100*p.total/machine_time)|num(1) }}%<div class="sub2">{{ p.n|num }} intervals</div></div></div>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="block">
+      <h2>Busiest runs</h2>
+      <div class="panel" style="padding:4px 16px 16px">
+        <div class="rows">{% for r in top_runs %}
+          <div class="row"><a class="id link" href="{{ url_for('dashboard', run=r.run_id) }}">{{ r.run_id }}</a>
+            <div class="r">{{ r.avg_util_pct|num }}%<div class="sub2">{{ r.events|num }} intervals</div></div></div>{% endfor %}
+        </div>
+        <a class="btn sm" style="margin-top:8px" href="{{ url_for('runs') }}">View all {{ runs|length }} runs</a>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

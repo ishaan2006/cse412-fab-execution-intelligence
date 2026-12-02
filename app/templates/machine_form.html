@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New machine' if mode=='new' else 'Edit ' ~ m.machine_id }}{% endblock %}
+{% block content %}
+<div class="title-row"><div>
+  <div class="crumb"><a href="{{ url_for('machines') }}">Machines</a></div>
+  <h1>{{ 'New machine' if mode=='new' else 'Edit machine ' ~ m.machine_id }}</h1>
+  <p class="sub">Stage is 1 or 2 and type is a letter from A to G.</p></div></div>
+<form method="post">
+  <div class="form">
+    <label>Machine ID <input name="machine_id" value="{{ m.machine_id or '' }}" {{ 'readonly' if mode=='edit' }} required placeholder="h1"></label>
+    <label>Stage <select name="stage_number">{% for s in [1,2] %}<option {{ 'selected' if (m.stage_number|string)==(s|string) }}>{{ s }}</option>{% endfor %}</select></label>
+    <label>Type <select name="machine_type">{% for t in 'ABCDEFG' %}<option {{ 'selected' if (m.machine_type or '')|trim==t }}>{{ t }}</option>{% endfor %}</select></label>
+  </div>
+  <div class="form-actions"><button class="btn primary" type="submit">{{ 'Create machine' if mode=='new' else 'Save changes' }}</button>
+    <a class="btn" href="{{ url_for('machines') }}">Cancel</a></div>
+</form>
+{% endblock %}

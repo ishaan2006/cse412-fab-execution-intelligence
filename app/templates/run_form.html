@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New run' if mode=='new' else 'Edit ' ~ run.run_id }}{% endblock %}
+{% block content %}
+<div class="title-row"><div>
+  <div class="crumb"><a href="{{ url_for('runs') }}">Simulation runs</a>{% if mode=='edit' %} / <a href="{{ url_for('run_detail', run_id=run.run_id) }}">{{ run.run_id }}</a>{% endif %}</div>
+  <h1>{{ 'New simulation run' if mode=='new' else 'Edit run ' ~ run.run_id }}</h1>
+  <p class="sub">Times are logical simulation units; the factory description treats them as minutes.</p></div></div>
+<form method="post">
+  <div class="form">
+    <label>Run ID <input name="run_id" value="{{ run.run_id or '' }}" {{ 'readonly' if mode=='edit' }} required placeholder="12-18-6-1541"></label>
+    <label>Configuration <input name="configuration_name" value="{{ run.configuration_name or '' }}" required></label>
+    <label>Horizon (total duration) <input name="total_duration" value="{{ run.total_duration or '' }}" required inputmode="decimal">
+      {% if last_end %}<span class="help">The last recorded state ends at {{ last_end|num }}.</span>{% endif %}</label>
+  </div>
+  <div class="form-actions"><button class="btn primary" type="submit">{{ 'Create run' if mode=='new' else 'Save changes' }}</button>
+    <a class="btn" href="{{ url_for('runs') if mode=='new' else url_for('run_detail', run_id=run.run_id) }}">Cancel</a></div>
+</form>
+{% endblock %}

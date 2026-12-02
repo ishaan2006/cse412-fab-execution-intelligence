@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Schema{% endblock %}
+{% block content %}
+<div class="title-row"><div><h1>Schema</h1>
+  <p class="sub">Four entities and three relationships from our ER design. A run generates state events, a machine executes them, and a state has at most one buffer snapshot.</p></div></div>
+<section class="panel">
+<svg viewBox="0 0 900 220" class="chart" role="img" aria-label="Relational schema diagram">
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#55595c"/></marker></defs>
+  <g class="lbl">
+    <rect x="1" y="14" width="210" height="84" rx="8" fill="#fff" stroke="#cdced1"/><text x="16" y="38" style="font-weight:600">simulation_runs</text>
+    <text x="16" y="58">run_id (key)</text><text x="16" y="76" class="ax">configuration_name, total_duration, loaded_at</text>
+    <rect x="1" y="124" width="210" height="84" rx="8" fill="#fff" stroke="#cdced1"/><text x="16" y="148" style="font-weight:600">machines</text>
+    <text x="16" y="168">machine_id (key)</text><text x="16" y="186" class="ax">stage_number 1 or 2, machine_type A to G</text>
+    <rect x="320" y="34" width="270" height="152" rx="8" fill="#fff" stroke="#1b6c80" stroke-width="1.5"/><text x="336" y="58" style="font-weight:600">machine_state_events</text>
+    <text x="336" y="78">event_id (key)</text><text x="336" y="98">run_id, deleted with its run</text><text x="336" y="116">machine_id, blocks machine delete</text>
+    <text x="336" y="138" class="ax">timestamp_start, timestamp_end, phase, duration,</text><text x="336" y="154" class="ax">step_code, processing_time, transport_time,</text><text x="336" y="170" class="ax">source_row</text>
+    <rect x="688" y="60" width="210" height="100" rx="8" fill="#fff" stroke="#cdced1"/><text x="704" y="84" style="font-weight:600">buffer_transitions</text>
+    <text x="704" y="104">buffer_id (key)</text><text x="704" y="122">event_id, unique</text><text x="704" y="142" class="ax">input_tokens text[], output_tokens jsonb</text>
+  </g>
+  <g stroke="#55595c" stroke-width="1.2" fill="none"><path d="M212,56 L318,92" marker-end="url(#ar)"/><path d="M212,166 L318,136" marker-end="url(#ar)"/><path d="M592,110 L686,110" marker-end="url(#ar)"/></g>
+  <g class="ax"><text x="226" y="62">generates, 1:N</text><text x="226" y="172">executes, 1:N</text><text x="600" y="102">has, 1:0..1</text></g>
+</svg>
+</section>
+{% for t in ['simulation_runs','machines','machine_state_events','buffer_transitions'] if t in schema %}{% set d = schema[t] %}
+<section class="panel"><header><h2 class="id" style="font-size:15px">{{ t }}</h2><span class="meta">{{ d.columns|length }} columns, {{ d.constraints|length }} constraints</span></header>
+  <table><thead><tr><th>Column</th><th>Type</th><th>Nullable</th></tr></thead><tbody>
+  {% for c in d.columns %}<tr><td class="id">{{ c.column_name }}</td><td>{{ c.data_type }}</td><td>{{ c.is_nullable|lower }}</td></tr>{% endfor %}</tbody></table>
+  <details style="margin-top:12px"><summary>Keys and CHECK constraints</summary><table style="margin-top:8px"><tbody>
+  {% for c in d.constraints %}<tr><td style="white-space:nowrap">{{ c.kind|lower }}</td><td class="id">{{ c.definition }}</td></tr>{% endfor %}</tbody></table></details>
+</section>
+{% endfor %}
+{% endblock %}

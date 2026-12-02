@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Machines{% endblock %}
+{% block content %}
+<div class="title-row"><div><h1>Machines</h1>
+  <p class="sub">{{ machines|length }} physical machines across two stages. A machine with state history cannot be deleted.</p></div>
+  <div class="actions"><a class="btn primary" href="{{ url_for('machine_form') }}">New machine</a></div></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Machine</th><th>Stage</th><th>Type</th><th class="n">Runs</th><th class="n">State intervals</th><th class="n">Busy time, all runs</th><th></th></tr></thead>
+  <tbody>{% for m in machines %}
+  <tr><td><a href="{{ url_for('events', machine=m.machine_id) }}">{{ m.machine_id }}</a></td><td>{{ m.stage_number }}</td><td>{{ m.machine_type }}</td>
+    <td class="n">{{ m.runs }}</td><td class="n">{{ m.events|num }}</td><td class="n">{{ m.busy|num }}</td>
+    <td class="acts"><a class="btn ghost sm" href="{{ url_for('machine_form', machine_id=m.machine_id) }}">Edit</a>
+      <form class="inline" method="post" action="{{ url_for('machine_delete', machine_id=m.machine_id) }}"
+            onsubmit="return confirm('Delete machine {{ m.machine_id }}?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Overview{% endblock %} · Fab Execution Intelligence</title>
+<link rel="preload" href="{{ url_for('static', filename='fonts/ibm-plex-sans-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+{% set mark %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#1b6c80"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg>{% endset %}
+<div class="app" id="app">
+<nav class="sidebar" aria-label="Main">
+  <a class="brand" href="{{ url_for('dashboard') }}">{{ mark }}<b>Fab Execution<br>Intelligence</b></a>
+  <div class="scope"><b>Two-Stage Mini-Fab</b>{{ shell.runs }} runs · {{ shell.machines }} machines</div>
+  <div class="group-label">Monitor</div>
+  <a class="nav-item" href="{{ url_for('dashboard') }}" {{ 'aria-current=page' if ep=='dashboard' }}>Overview</a>
+  <a class="nav-item" href="{{ url_for('analytics_page') }}" {{ 'aria-current=page' if ep.startswith('analytics') }}>Operational requests</a>
+  <a class="nav-item" href="{{ url_for('assistant_page') }}" {{ 'aria-current=page' if ep=='assistant_page' }}>Ask the assistant</a>
+  <div class="group-label">Records</div>
+  <a class="nav-item" href="{{ url_for('runs') }}" {{ 'aria-current=page' if ep.startswith('run') }}>Simulation runs</a>
+  <a class="nav-item" href="{{ url_for('machines') }}" {{ 'aria-current=page' if ep.startswith('machine') }}>Machines</a>
+  <a class="nav-item" href="{{ url_for('events') }}" {{ 'aria-current=page' if ep.startswith('event') }}>State events</a>
+  <a class="nav-item" href="{{ url_for('buffers') }}" {{ 'aria-current=page' if ep.startswith('buffer') }}>Buffer records</a>
+  <div class="group-label">Database</div>
+  <a class="nav-item" href="{{ url_for('tools_page') }}" {{ 'aria-current=page' if ep=='tools_page' }}>KPI and SQL tools</a>
+  <a class="nav-item" href="{{ url_for('schema_page') }}" {{ 'aria-current=page' if ep=='schema_page' }}>Schema</a>
+  <div class="bottom">CSE 412 · Team 27</div>
+</nav>
+<header class="topbar">
+  <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
+  <a class="mark" href="{{ url_for('dashboard') }}">{{ mark }}<span>Fab Execution Intelligence</span></a>
+  <form action="{{ url_for('go') }}" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
+  <span class="status"><span class="dot"></span>PostgreSQL · {{ shell.db }}</span>
+</header>
+<main class="sheet">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</div>
+</body>
+</html>

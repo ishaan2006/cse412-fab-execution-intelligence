@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Run {{ run.run_id }}{% endblock %}
+{% block content %}
+<div class="title-row"><div>
+  <div class="crumb"><a href="{{ url_for('runs') }}">Simulation runs</a></div>
+  <h1>Run {{ run.run_id }}</h1>
+  <p class="sub">{{ run.configuration_name }}, horizon {{ run.total_duration|num }} units, loaded {{ run.loaded_at.strftime('%Y-%m-%d %H:%M') }}.</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('events', run=run.run_id) }}">State events</a>
+    <a class="btn" href="{{ url_for('run_edit', run_id=run.run_id) }}">Edit</a>
+    <a class="btn danger" href="{{ url_for('run_delete', run_id=run.run_id) }}">Delete</a></div></div>
+
+<section class="panel">
+  <header><h2>State timeline</h2><div class="legend">{{ legend|safe }}</div></header>
+  <form class="filters" method="get" style="margin-bottom:16px">
+    <label>From <input name="t0" value="{{ '%g' % t0 }}" size="7"></label>
+    <label>To <input name="t1" value="{{ '%g' % t1 }}" size="7"></label>
+    <label>Machines <select name="m" multiple size="3" style="min-width:110px">
+      {% for m in active %}<option {{ 'selected' if m in chosen }}>{{ m }}</option>{% endfor %}</select></label>
+    <button class="btn primary" type="submit">Show</button>
+    <a class="btn" href="{{ url_for('run_detail', run_id=run.run_id, t0=0, t1=5000) }}">First 5,000</a>
+    <a class="btn ghost" href="{{ url_for('run_detail', run_id=run.run_id) }}">Whole run</a>
+  </form>
+  <div class="scroll-x">{{ gantt_svg|safe }}</div>
+  <p class="note" style="margin-top:8px">Hover a block for its times; click it to open the event.</p>
+</section>
+
+<section class="panel">
+  <header><h2>Machines in this run</h2><div class="legend">
+    <span><i style="background:#1b6c80"></i>Busy</span><span><i style="background:#c9e0e6"></i>Other active</span><span><i style="background:#e9edef"></i>Idle</span></div></header>
+  <div class="cols2">
+    <table>
+      <thead><tr><th>Machine</th><th class="n">Intervals</th><th class="n">Busy</th><th class="n">Idle</th><th class="n">Other</th><th class="n">Utilization</th></tr></thead>
+      <tbody>{% for k in kpis if k.events %}
+      <tr><td><a href="{{ url_for('events', run=run.run_id, machine=k.machine_id) }}">{{ k.machine_id }}</a> <span class="muted">stage {{ k.stage_number }}</span></td>
+        <td class="n">{{ k.events|num }}</td><td class="n">{{ k.busy|num }}</td><td class="n">{{ k.idle|num }}</td><td class="n">{{ k.other|num }}</td>
+        <td class="n">{{ (100*k.busy/k.span if k.span else 0)|num }}%</td></tr>{% endfor %}</tbody>
+    </table>
+    <div>{{ util_svg|safe }}</div>
+  </div>
+</section>
+
+<section class="panel">
+  <header><h2>Analysis window</h2></header>
+  <p class="muted" style="margin-bottom:16px;max-width:80ch">Copies one machine's states that end by a chosen time, with their buffer records, into a new run whose horizon is the last copied end, so utilization covers only the active stretch.</p>
+  <form class="filters" method="post" action="{{ url_for('run_copy_window', run_id=run.run_id) }}">
+    <label>Machine <select name="machine_id">{% for m in active %}<option {{ 'selected' if m=='c1' }}>{{ m }}</option>{% endfor %}</select></label>
+    <label>States ending by <input name="until" value="5000" size="8"></label>
+    <button class="btn" type="submit">Create window run</button>
+  </form>
+</section>
+{% endblock %}

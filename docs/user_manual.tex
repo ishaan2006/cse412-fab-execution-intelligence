@@ -1,0 +1,412 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\lstset{basicstyle=\ttfamily\small,frame=single,rulecolor=\color{black!25},columns=fullflexible,breaklines=true}
+\graphicspath{{screenshots/}}
+\newcommand{\shot}[2]{\begin{figure}[H]\centering
+  \includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{#1}
+  \caption{#2}\end{figure}}
+\newcommand{\ui}[1]{\textsf{\textbf{#1}}}
+\newcommand{\note}[1]{\par\noindent\textbf{NOTE:} #1\par}
+\newcommand{\caution}[1]{\par\noindent\textbf{CAUTION:} #1\par}
+\title{User Manual\\[2pt]\large Semiconductor Fab Execution Intelligence}
+\author{CSE 412 Team 27\\Ishaan Dixit \quad Suprathik Arram \quad Chaitanya Pillai \quad Sophia Wang}
+\date{Fall 2026}
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{About this manual}
+This manual tells you how to install, start and use the application. Most of it uses short sentences and numbered steps, so you can follow it while the application is open. Do the steps in the given sequence.
+
+The manual uses these conventions:
+\begin{itemize}
+  \item \ui{Bold sans-serif text} is a label, a button or a menu item on the screen.
+  \item \texttt{Fixed-width text} is a command, a file name or a value that you type.
+  \item A NOTE gives more information. A CAUTION tells you about a change that you cannot undo.
+\end{itemize}
+
+\section{What the application does}
+Fab Execution Intelligence is a web application for process engineers, operations analysts and maintenance managers. It shows data from a simulated two-stage semiconductor factory, the Two-Stage Cascade Mini-Fab from the Intel Chip Manufacturing Simulation Dataset.
+
+The application uses our Phase 2 PostgreSQL database. The database has four tables:
+\begin{itemize}
+  \item \texttt{simulation\_runs}: 18 simulation runs. Each run is 50,000 logical time units long.
+  \item \texttt{machines}: 12 physical machines. Each machine is in stage 1 or stage 2 and has a type from A to G.
+  \item \texttt{machine\_state\_events}: 11,826 state intervals. The states are idle, setup, loading, busy\_1 to busy\_6, unloading and transporting.
+  \item \texttt{buffer\_transitions}: 2,544 snapshots of the wafer tokens in the input and output buffers.
+\end{itemize}
+
+With the application, you can:
+\begin{itemize}
+  \item Look at, add, change and delete the data in all four tables.
+  \item See each run as a timeline of machine states.
+  \item Get answers to the five operational questions from our proposal.
+  \item Calculate machine KPIs and run read-only SQL queries.
+  \item Ask questions in plain English.
+\end{itemize}
+
+\note{All times are logical simulation time units. They are not calendar times.}
+
+\section{Installing and starting}
+\subsection{Requirements}
+Make sure that your computer has:
+\begin{itemize}
+  \item PostgreSQL 14 or a newer version (we tested version 16). The commands \texttt{psql}, \texttt{createdb} and \texttt{pg\_restore} must be on your PATH.
+  \item Python 3.10 or a newer version.
+\end{itemize}
+
+\subsection{Start the application for the first time}
+\begin{enumerate}
+  \item Open a terminal in the project folder. This is the folder that contains \texttt{app/}, \texttt{sql/} and \texttt{dump/}.
+  \item Type this command to make the database:
+\begin{lstlisting}
+./setup_db.sh
+\end{lstlisting}
+  \item Make sure that the terminal shows \texttt{All integrity checks passed.}
+  \item Type this command to start the server:
+\begin{lstlisting}
+./run_app.sh
+\end{lstlisting}
+  \item Open \url{http://127.0.0.1:5000} in a web browser.
+\end{enumerate}
+
+\note{On the first start, \texttt{run\_app.sh} installs the Python packages. This takes approximately one minute.}
+
+\note{Your PostgreSQL can use a different user, host, port or password. If so, set \texttt{PGUSER}, \texttt{PGHOST}, \texttt{PGPORT} or \texttt{PGPASSWORD} before steps 2 and 4.}
+
+To make the database again from the original SQL scripts and CSV files, type \texttt{./setup\_db.sh --csv}. To stop the server, push Ctrl+C in its terminal.
+
+\subsection{Turn on the assistant (optional)}\label{sec:llm}
+The \ui{Ask the assistant} page needs a key for an LLM service. By default, the application uses NVIDIA NIM, as our Phase 2 agent did. All other pages operate without a key.
+\begin{enumerate}
+  \item Get an API key from your LLM provider.
+  \item Type these commands:
+\begin{lstlisting}
+export LLM_API_KEY=nvapi-your-key-here
+./run_app.sh
+\end{lstlisting}
+\end{enumerate}
+\note{To use a different model or provider, set \texttt{LLM\_MODEL} and \texttt{LLM\_BASE\_URL}.}
+
+\section{The screen layout}
+The sidebar is on the left side of each page. It has three groups:
+\begin{itemize}
+  \item \ui{Monitor}: the \ui{Overview} (the start page), the \ui{Operational requests} and the assistant.
+  \item \ui{Records}: the four tables.
+  \item \ui{Database}: the KPI and SQL tools, and the schema.
+\end{itemize}
+The box at the top of the sidebar shows the factory configuration. It also shows the number of runs and machines in the database.
+
+\subsection{Go directly to a record}
+Use the search box at the top of each page.
+\begin{enumerate}
+  \item Click the search box.
+  \item Type an event number (for example, \texttt{126}), a run ID (for example, \texttt{12-18-6-1541}) or a machine (for example, \texttt{c1}). For a run, you can type part of the ID.
+  \item Push Enter.
+\end{enumerate}
+The right end of the top bar shows the name of the PostgreSQL database that the application uses.
+
+\subsection{Messages, links and values}
+\begin{itemize}
+  \item A green banner at the top of a page tells you that a change is complete.
+  \item A red banner tells you why the database did not accept a change.
+  \item A teal link opens a related record. For example, a run ID opens the run, and an event number opens the event.
+  \item A grey dash (--) in a table shows a NULL value. The value does not apply to that state. Put the pointer on the dash to see why.
+\end{itemize}
+Run, event and wafer identifiers use a fixed-width font, which makes them easier to compare.
+
+\note{On a phone or a narrow window, the sidebar is hidden. Click \ui{Menu} to show it.}
+
+\section{Overview}
+The overview answers one question for the run that you select: how did each machine use its time? The sentence under the title gives the most important result. For example, in run 12-18-6-1541, a2 was the busiest machine at 7.55\%, and d1 and d2 were idle for 99.2\% of the run.
+
+\subsection{Select a run}
+\begin{enumerate}
+  \item Select a run in the \ui{Run} list at the top right.
+  \item Wait for the page to show the data for that run.
+\end{enumerate}
+To open the full page for the run, click \ui{Open full timeline}.
+
+\subsection{Parts of the overview}
+\begin{itemize}
+  \item \textbf{The figures at the top} show the average utilization and the busiest machine of the run. They also show the number of state intervals and buffer snapshots, and the horizon. Utilization is the busy time divided by the observed span of the machine.
+  \item \ui{What each machine was doing} shows the states of all machines for the first 5,000 time units. Dark teal is processing. Light teal is loading or unloading. Amber is transport. Grey is setup. The pale track is idle.
+  \item \ui{Utilization by machine} shows the busy time of each machine in teal and its other active work in pale teal. The utilization is on the right.
+  \item \ui{Time by state in this run} shows the percentage of machine time in each state.
+  \item \ui{Busiest runs} lists the runs with the highest average utilization.
+\end{itemize}
+
+To see the details of a block on the timeline, put the pointer on it. To open the event, click the block. To list the intervals of one state, click the state in \ui{Time by state in this run}. To show a different run in the overview, click it in \ui{Busiest runs}.
+\shot{01_dashboard.png}{Overview of run 12-18-6-1541.}
+
+\section{Simulation runs}
+\subsection{The list of runs}
+Click \ui{Simulation runs} in the sidebar. The list shows each run with its configuration, horizon (total duration), number of events and buffer records, and average machine utilization. To open a run, click its ID.
+\shot{02_runs.png}{Simulation runs.}
+
+\subsection{The run timeline}
+The run page shows one lane for each machine. Each colored block is one state interval. The legend gives the meaning of each color.
+
+To zoom in on a period:
+\begin{enumerate}
+  \item Type a start time in \ui{From}.
+  \item Type an end time in \ui{To}.
+  \item Click \ui{Show}.
+\end{enumerate}
+To see the first 5,000 time units, click \ui{First 5,000}. To see the full run again, click \ui{Whole run}.
+
+To show only some machines:
+\begin{enumerate}
+  \item Hold Ctrl (Cmd on a Mac).
+  \item Click each machine in the \ui{Machines} list.
+  \item Click \ui{Show}.
+\end{enumerate}
+\shot{03_run_timeline.png}{The first 5,000 time units of run 12-18-6-1541. Stage 1 machines a1 and b1 start to process wafers immediately. Stage 2 machines wait for wafers.}
+
+\ui{Machines in this run} gives the number of intervals, the busy, idle and other active time, and the utilization of each machine. Bars next to the table show the same figures. To list the events of a machine in this run, click the machine.
+\shot{04_run_kpis.png}{Machines in a run.}
+
+\subsection{Add a run}
+\begin{enumerate}
+  \item On the \ui{Simulation runs} page, click \ui{New run}.
+  \item Type a unique \ui{Run ID}.
+  \item Type a \ui{Configuration} name.
+  \item Type a positive \ui{Horizon}.
+  \item Click \ui{Create run}.
+\end{enumerate}
+\shot{05_run_new.png}{The form for a new run.}
+
+\subsection{Change a run}
+\begin{enumerate}
+  \item On the run page, click \ui{Edit}.
+  \item Change the configuration name or the horizon.
+  \item Click \ui{Save changes}.
+\end{enumerate}
+\note{You cannot change the run ID. The form shows the end time of the last recorded state, so you can make the horizon agree with it.}
+\shot{07_run_edit.png}{Changing the horizon of a run.}
+
+\subsection{Delete a run}
+\caution{When you delete a run, the database also deletes all its events and their buffer records (ON DELETE CASCADE). You cannot undo this.}
+\begin{enumerate}
+  \item On the run page or in the list, click \ui{Delete}.
+  \item Read how many events and buffer records the database will also delete.
+  \item Click \ui{Delete run} to continue, or click \ui{Keep it} to stop.
+\end{enumerate}
+\shot{08_run_delete_confirm.png}{The delete confirmation shows the cascade effect.}
+
+\subsection{Make an analysis window}
+An analysis window copies part of one machine's history into a new run. This is useful when you want the utilization for only the active part of a run.
+\begin{enumerate}
+  \item Open a run page.
+  \item Go to \ui{Analysis window} at the bottom of the page.
+  \item Select a machine.
+  \item Type an end time in \ui{States ending by}.
+  \item Click \ui{Create window run}.
+\end{enumerate}
+The application copies the states of the machine that end by that time, and their buffer records. It then sets the horizon of the new run to the end of the last copied state.
+
+For example, machine \texttt{c1} in run 12-18-6-1541 up to time 5,000 gives the run \texttt{12-18-6-1541-c1-w5000}. This run has 90 events and 35 buffer records, and \texttt{c1} has 15.20\% utilization in it.
+
+\note{The source run does not change. Delete the window run when you no longer need it.}
+\shot{06_window_created.png}{A new analysis window run.}
+
+\section{Machines}
+Click \ui{Machines} in the sidebar. The list shows each machine with its stage, its type, the number of runs and state intervals, and its total busy time in all runs.
+
+\subsection{Add or change a machine}
+\begin{enumerate}
+  \item Click \ui{New machine}, or click \ui{Edit} on a row.
+  \item Type a \ui{Machine ID} (new machines only).
+  \item Select a \ui{Stage}: 1 or 2.
+  \item Select a \ui{Type}: a letter from A to G.
+  \item Click \ui{Create machine} or \ui{Save changes}.
+\end{enumerate}
+
+\subsection{Delete a machine}
+\begin{enumerate}
+  \item Click \ui{Delete} on the row.
+  \item Click \ui{OK} in the browser message.
+\end{enumerate}
+\note{You can delete a machine only if it has no events. If it has events, the database does not delete it (ON DELETE RESTRICT), and a red banner tells you why. See Figure~\ref{fig:restrict}.}
+\shot{10_machines.png}{Machines.}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{11_machine_restrict.png}
+\caption{The database does not delete machine a1, because a1 has events.}\label{fig:restrict}\end{figure}
+
+\section{State events}
+\subsection{Find events}
+Click \ui{State events} in the sidebar. The page shows 50 intervals on each page, in timeline sequence. The sentence under the title gives the number of intervals that agree with the filters.
+\begin{enumerate}
+  \item Set one or more filters: \ui{Run}, \ui{Machine}, \ui{Phase}, \ui{From}, \ui{To}, \ui{Min duration} or \ui{Buffer}.
+  \item Click \ui{Filter}.
+\end{enumerate}
+\begin{itemize}
+  \item To select all six processing steps, set \ui{Phase} to \ui{Any busy step}.
+  \item To show only events with a buffer snapshot, set \ui{Buffer} to \ui{Has a snapshot}.
+  \item To remove all filters, click \ui{Reset}.
+  \item To go to a different page, click \ui{Previous} or \ui{Next}.
+\end{itemize}
+A dash shows that a value does not apply. Step and processing time apply only to busy phases. Transport time applies only to transporting. A number such as \texttt{\#337} in the last column is the buffer record of the event.
+\shot{13_events.png}{Events of machine c1 in run 12-18-6-1541.}
+
+\subsection{Event details}
+To open an event, click its number. The line above the title links back to its run and machine.
+\begin{itemize}
+  \item The left panel shows the state interval.
+  \item The right panel shows the buffer snapshot: the wafers in the input buffer (\texttt{i\_in}) and the output tokens of each port.
+  \item \ui{States before and after} shows the states just before and after this one on the same machine.
+\end{itemize}
+\shot{17_event_detail.png}{A loading event. The input buffer holds wafers Pb2, Pb1 and Pb0.}
+
+\subsection{Add or change an event}
+\begin{enumerate}
+  \item On the \ui{State events} page, click \ui{New event}. To change an event, click \ui{Edit} on the event page.
+  \item Select the \ui{Run}, the \ui{Machine} and the \ui{Phase}.
+  \item Type the \ui{Start time} and the \ui{End time}.
+  \item For a busy phase, type the \ui{Processing time}. For transporting, type the \ui{Transport time}.
+  \item Click \ui{Create event} or \ui{Save changes}.
+\end{enumerate}
+\note{You do not type the duration or the step. The application calculates the duration as the end time minus the start time. It takes the step from the phase (busy\_3 is step 3).}
+\note{If you leave \ui{Source row} empty, the application uses the next free number for that machine. The form uses the run and machine of your last filter.}
+
+The database checks each value. If a value breaks a rule, the form keeps your input and a red banner gives the rule. For example, the database does not accept a busy phase without a processing time.
+\shot{16_event_check_error.png}{The database does not accept a busy\_2 event without a processing time.}
+
+\subsection{Delete an event}
+\caution{When you delete an event, the database also deletes its buffer record.}
+\begin{enumerate}
+  \item On the event page, click \ui{Delete}.
+  \item Click \ui{OK} in the browser message.
+\end{enumerate}
+
+\section{Buffer records}
+\subsection{Find buffer records}
+Click \ui{Buffer records} in the sidebar. The list shows each wafer-token snapshot with its event, run, machine, phase, time and number of waiting wafers.
+\begin{enumerate}
+  \item Set one or more filters: \ui{Run}, \ui{Machine}, \ui{At least N waiting} or \ui{Follow a wafer}.
+  \item Click \ui{Filter}.
+\end{enumerate}
+To follow one wafer through the factory, type its token (for example, \texttt{Pb12}) in \ui{Follow a wafer}.
+\shot{18_buffers.png}{Buffer records with three or more waiting wafers.}
+
+\subsection{Add a buffer snapshot}
+\begin{enumerate}
+  \item Open an event that has no snapshot.
+  \item Click \ui{Add a buffer snapshot}.
+  \item In \ui{Input buffer i\_in}, type the wafer tokens. Put spaces or commas between them.
+  \item In \ui{Output ports}, type the output tokens as JSON, for example \texttt{\{"i\_2\_out": ["Pb0", "Pb1"]\}}. If there are no output tokens, type \texttt{\{\}}.
+  \item Click \ui{Add snapshot}.
+\end{enumerate}
+\note{A snapshot must have at least one input token or one output port. Each event can have only one snapshot. If you break one of these rules, the form tells you.}
+\shot{19_buffer_form.png}{The form for a new buffer snapshot.}
+
+To change or delete a snapshot, use \ui{Edit} or \ui{Delete} in the snapshot panel on the event page. When you delete a snapshot, the event stays in the database.
+
+\section{Operational requests}
+\ui{Operational requests} answers the five questions from our proposal. Each tab gives its question, the user who asks it, and the number of rows in the result.
+
+To get an answer:
+\begin{enumerate}
+  \item Click \ui{Operational requests} in the sidebar.
+  \item Click a tab.
+  \item Change the inputs.
+  \item Click \ui{Run query}.
+\end{enumerate}
+The result shows a chart (for some questions) and a table. To see the SQL query, click \ui{The SQL behind this answer}. To save the full result, click \ui{Download CSV}.
+
+\note{If a result is long, the page shows only the first 300 rows. The CSV file has all the rows.}
+
+The five tabs are:
+\begin{enumerate}
+  \item \ui{Idle time}. Select a run. The table ranks the machines by total idle time. In run 12-18-6-1541, d1 and d2 have the most idle time, 49,609.38 units each.
+  \item \ui{Utilization}. Select a run and two or more machines. The table gives the busy time, the observed span and the utilization. In run 12-18-6-1541, c1 and c2 both have 1.12\% utilization.
+  \item \ui{Long transfers}. Type a threshold. You can also select one run. The table lists the transport events that are longer than the threshold, with the phase just before each one. With a threshold of 2.10 in all runs, the result has 1,606 transfers. To open an event, click its number.
+  \item \ui{Slowest steps}. Select the number of steps. The table ranks the process steps by average processing time. Steps 5, 1 and 3 are the slowest, with averages of 271.363, 235.101 and 57.804.
+  \item \ui{Buffer backlog}. Type a minimum number of tokens. You can also select one run. The table lists the times when a machine started to load while its input buffer held that number of wafers or more. With a minimum of 3 in all runs, the result has 424 rows.
+\end{enumerate}
+\shot{20_q1.png}{Request 1: idle time by machine.}
+\shot{21_q2.png}{Request 2: utilization of c1 and c2.}
+\shot{22_q3.png}{Request 3: transfers longer than 2.10 units, with the phase before each one.}
+\shot{23_q4.png}{Request 4: the three slowest process steps.}
+\shot{24_q5.png}{Request 5: loading with three or more waiting wafers.}
+
+\section{KPI and SQL tools}\label{sec:tools}
+\ui{KPI and SQL tools} gives you the three tools that the assistant uses. These tools use a read-only database connection. The connection stops each query after 8 seconds.
+
+\subsection{Machine KPI}
+The page opens with machine c1 in run 12-18-6-1541.
+\begin{enumerate}
+  \item Select a \ui{Run} and a \ui{Machine}.
+  \item Click \ui{Compute KPI}.
+\end{enumerate}
+The result gives the utilization, the busy time, the idle time and the observed span.
+\shot{26_tool_kpi.png}{Machine KPI for c1 in run 12-18-6-1541.}
+
+\subsection{Read-only SQL}
+\begin{enumerate}
+  \item Click the \ui{Read-only SQL} tab.
+  \item Type one \texttt{SELECT} statement.
+  \item Click \ui{Run query}.
+\end{enumerate}
+The page shows a maximum of 500 rows.
+\note{The tool does not accept a statement that changes data. As a second safeguard, the connection itself is read-only.}
+\shot{27_tool_sql.png}{A read-only SQL query.}
+\shot{28_tool_sql_blocked.png}{The tool does not accept a DELETE statement.}
+
+\subsection{Schema lookup}
+The tab opens with all four tables. To see one table, select it and click \ui{Look up}. The result gives the columns, the data types, the nullability, and the keys and CHECK constraints.
+
+\section{Ask the assistant}
+The assistant answers questions in plain English. It can get data only through the three tools in Section~\ref{sec:tools}, so each number comes from the database.
+\begin{enumerate}
+  \item Click \ui{Ask the assistant} in the sidebar.
+  \item Type a question, or click one of the example questions.
+  \item Click \ui{Ask}.
+  \item Read the answer.
+  \item To check the answer, open the items under \ui{Lookups behind the last answer}. Each item shows a tool, its inputs and its result.
+\end{enumerate}
+The assistant remembers the last few questions. Thus, you can ask a short follow-up question, for example ``and for c2?''. To start again, click \ui{New conversation}.
+
+\note{The label at the top right gives the model name. If it shows \ui{No API key set}, do the procedure in Section~\ref{sec:llm}.}
+\shot{30_assistant.png}{The assistant page.}
+
+\section{Schema}
+The \ui{Schema} page shows a diagram of the four tables and their three relationships:
+\begin{itemize}
+  \item A run generates events.
+  \item A machine executes events.
+  \item An event has a maximum of one buffer record.
+\end{itemize}
+Under the diagram, the page lists each column of each table. To see the keys and CHECK constraints of a table, click \ui{Keys and CHECK constraints}. The page gets this data directly from PostgreSQL.
+\shot{31_schema.png}{The schema page.}
+
+\section{Messages and troubleshooting}
+\begin{itemize}
+  \item \textbf{Value rejected by CHECK constraint \ldots}: A value is not in the permitted range. The message gives the rule, for example ``Stage must be 1 or 2.'' Correct the value and try again.
+  \item \textbf{This machine still has state events \ldots}: Delete or move the events of that machine first.
+  \item \textbf{This event already has a buffer record}: Change the existing record on the event page.
+  \item \textbf{Duplicate value}: The run ID or machine ID is already in use. For events, the source row is already in use for that run and machine. Use a different value.
+  \item \textbf{The query took longer than 8 seconds}: Add a \texttt{WHERE} clause or a \texttt{LIMIT} to the query.
+  \item \textbf{The page does not open}: Make sure that PostgreSQL operates. Make sure that \texttt{./run\_app.sh} still operates in its terminal.
+\end{itemize}
+
+\subsection{Restore the original data}
+\begin{enumerate}
+  \item Push Ctrl+C in the terminal of the server.
+  \item Type \texttt{./setup\_db.sh}.
+  \item Type \texttt{./run\_app.sh}.
+\end{enumerate}
+\caution{This procedure deletes all the changes that you made in the application.}
+\end{document}
