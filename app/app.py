@@ -93,7 +93,8 @@ def inject_globals():
         shell = {"runs": "?", "machines": "?"}
     from db import DB_SETTINGS
     shell = dict(shell, db=DB_SETTINGS["dbname"])
-    return {"llm_enabled": assistant.enabled(), "phase_colors": charts.PHASE_COLORS, "shell": shell}
+    return {"llm_enabled": assistant.enabled(), "phase_colors": charts.PHASE_COLORS, "shell": shell,
+            "static_demo": app.config.get("STATIC_DEMO", False)}
 
 
 @app.route("/go")

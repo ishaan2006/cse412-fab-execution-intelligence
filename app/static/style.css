@@ -169,6 +169,8 @@ input:disabled { background: var(--raised); }
 /* ---------- messages ---------- */
 .flash { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: var(--radius-card); margin-bottom: 20px; }
 .flash.ok { background: var(--pill-positive-bg); color: var(--pill-positive-ink); }
+[hidden] { display: none !important; }
+.flash.demo { background: #e8f3f6; color: #0c3f4d; }
 .flash.err { background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
 .pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: var(--fs-small); font-weight: 500; background: var(--pill-neutral-bg); color: var(--pill-neutral-ink); white-space: nowrap; }
 .pill.neg { background: var(--pill-negative-bg); color: var(--pill-negative-ink); }

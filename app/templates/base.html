@@ -31,14 +31,17 @@
   <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
   <a class="mark" href="{{ url_for('dashboard') }}">{{ mark }}<span>Fab Execution Intelligence</span></a>
   <form action="{{ url_for('go') }}" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
-  <span class="status"><span class="dot"></span>PostgreSQL · {{ shell.db }}</span>
+  <span class="status"><span class="dot {{ 'off' if static_demo }}"></span>{{ 'Static demo · 3 sample runs' if static_demo else 'PostgreSQL · ' ~ shell.db }}</span>
 </header>
 <main class="sheet">
+  {% if static_demo %}<div class="flash demo" role="note"><span><b>Static demo.</b> Three sample runs are preloaded and every page is read-only. Editing, other filters and the assistant need the full app: <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence#quick-start">run it locally</a>.</span></div>
+  <div class="flash err" id="demo-toast" hidden role="status"></div>{% endif %}
   {% with msgs = get_flashed_messages(with_categories=true) %}
     {% for cat, m in msgs %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endfor %}
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
 </div>
+{% if static_demo %}<script src="{{ url_for('static', filename='demo.js') }}"></script>{% endif %}
 </body>
 </html>

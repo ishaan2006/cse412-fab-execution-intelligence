@@ -13,9 +13,12 @@
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-14%2B-1b6c80?logo=postgresql&logoColor=white">
   <img alt="Tests" src="https://img.shields.io/badge/smoke%20tests-passing-1e7b4f">
   <img alt="No JS libraries" src="https://img.shields.io/badge/charts-server--side%20SVG-55595c">
+  <a href="https://ishaan2006.github.io/cse412-fab-execution-intelligence/"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-GitHub%20Pages-0e5a6e?logo=github"></a>
 </p>
 
 <p align="center">
+  <a href="https://ishaan2006.github.io/cse412-fab-execution-intelligence/"><b>Live demo</b></a> ·
+  <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence/releases/latest"><b>Latest release</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#screens">Screens</a> ·
   <a href="#the-five-operational-requests">Requests</a> ·
@@ -35,6 +38,8 @@ You can read and edit every table, see each run as a machine-by-machine state ti
   <img src="docs/screenshots/01_dashboard.png" alt="Overview of run 12-18-6-1541" width="100%">
   <br><sub>The overview of run 12-18-6-1541. The sentence under the title is computed from the data: a2 was the busiest machine and d1 and d2 sat idle 99.2% of the run.</sub>
 </p>
+
+> **Try it without installing anything:** the [live demo](https://ishaan2006.github.io/cse412-fab-execution-intelligence/) on GitHub Pages has three sample runs preloaded (12-18-6-1541, 27-0-9-1496 and 0-6-0-235): the overview, timelines, every state event and buffer record of those runs, all five operational requests and the schema. It is a read-only snapshot; editing, other filters and the assistant need the full app below.
 
 ## Highlights
 
@@ -197,6 +202,8 @@ docs/
   user_manual.pdf   step-by-step manual with screenshots
   demo_script.md    timed script for the 5-minute video
   screenshots/      every screen of the app
+tools/
+  build_pages.py    renders the static GitHub Pages demo from the real app
 tests_smoke.py      end-to-end checks against the database
 setup_db.sh         create and verify the database
 run_app.sh          create .venv and start the server
@@ -217,6 +224,16 @@ The smoke tests check that:
 - `DELETE`, multi-statement input, a data-modifying CTE and a 20 second query are all refused by the SQL tool.
 
 The tests add and remove their own rows. Run `./setup_db.sh` afterwards for a pristine copy.
+
+## Rebuilding the live demo
+
+The demo is the real app rendered to static HTML for three sample runs. To rebuild it after a change:
+
+```sh
+PGDATABASE=cse412_team27 .venv/bin/python tools/build_pages.py site
+```
+
+Then publish the `site/` folder to the `gh-pages` branch.
 
 ## Data
 
