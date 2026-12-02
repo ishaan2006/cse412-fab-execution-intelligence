@@ -23,12 +23,12 @@
   --positive: #1e7b4f;
   --negative: #c4242a;
   --warning: #92400e;
-  --chart-1: #1b6c80;      /* busy: processing a wafer lot */
-  --chart-1-mid: #7fb3c0;  /* loading and unloading */
-  --chart-1-pale: #c9e0e6; /* other active work in bar lists */
-  --chart-3: #a86f0c;      /* transporting */
-  --setup: #8d9399;
-  --idle: #e9edef;
+  --chart-1: #0e5a6e;      /* busy: processing a wafer lot */
+  --chart-1-mid: #8fd0dd;  /* loading and unloading */
+  --chart-1-pale: #bfe3ea; /* other active work in bar lists */
+  --chart-3: #d68910;      /* transporting */
+  --setup: #4b5563;
+  --idle: #eef1f3;
   --pill-positive-bg: #dcfae5; --pill-positive-ink: #04250e;
   --pill-negative-bg: #ffedea; --pill-negative-ink: #831c1e;
   --pill-neutral-bg: #ebedee; --pill-neutral-ink: #353736;
