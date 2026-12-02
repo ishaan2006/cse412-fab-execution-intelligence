@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask the assistant · Fab Execution Intelligence</title>
+<link rel="preload" href="static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+
+<div class="app" id="app">
+<nav class="sidebar" aria-label="Main">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><b>Fab Execution<br>Intelligence</b></a>
+  <div class="scope"><b>Two-Stage Mini-Fab</b>18 runs · 12 machines</div>
+  <div class="group-label">Monitor</div>
+  <a class="nav-item" href="index.html" >Overview</a>
+  <a class="nav-item" href="analytics.html" data-missing="1" >Operational requests</a>
+  <a class="nav-item" href="assistant.html" aria-current=page>Ask the assistant</a>
+  <div class="group-label">Records</div>
+  <a class="nav-item" href="runs.html" >Simulation runs</a>
+  <a class="nav-item" href="machines.html" >Machines</a>
+  <a class="nav-item" href="events.html" >State events</a>
+  <a class="nav-item" href="buffers.html" >Buffer records</a>
+  <div class="group-label">Database</div>
+  <a class="nav-item" href="tools.html" data-missing="1" >KPI and SQL tools</a>
+  <a class="nav-item" href="schema.html" >Schema</a>
+  <div class="bottom">CSE 412 · Team 27</div>
+</nav>
+<header class="topbar">
+  <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
+  <a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><span>Fab Execution Intelligence</span></a>
+  <form action="go.html" data-path="/go" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
+  <span class="status"><span class="dot off"></span>Static demo · 3 sample runs</span>
+</header>
+<main class="sheet">
+  <div class="flash demo" role="note"><span><b>Static demo.</b> Three sample runs are preloaded and every page is read-only. Editing, other filters and the assistant need the full app: <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence#quick-start">run it locally</a>.</span></div>
+  <div class="flash err" id="demo-toast" hidden role="status"></div>
+  
+    
+  
+  
+<div class="title-row"><div><h1>Ask the assistant</h1>
+  <p class="sub">Ask about runs, machines, idle time, utilization, transfers or buffers. The model can only look things up through the schema, read-only SQL and KPI tools, and every lookup it made is listed under its answer.</p></div>
+  <div class="actions"><span class="pill neg">No API key set</span></div></div>
+<p class="note" style="margin:-8px 0 16px">Set LLM_API_KEY (or NVIDIA_API_KEY) and restart the app to turn the assistant on. The <a href="tools.html" data-missing="1">KPI and SQL tools</a> work without it.</p>
+
+<form data-path="/assistant" method="post">
+  <div class="examples">
+    
+    <button type="button" class="btn sm" onclick="document.getElementById('q').value=this.innerText;document.getElementById('q').focus()">Which machine was idle the longest in run 12-18-6-1541?</button>
+    <button type="button" class="btn sm" onclick="document.getElementById('q').value=this.innerText;document.getElementById('q').focus()">Compare utilization of c1 and c2 in run 12-18-6-1541.</button>
+    <button type="button" class="btn sm" onclick="document.getElementById('q').value=this.innerText;document.getElementById('q').focus()">How many transport events took longer than 2.1 time units?</button>
+    <button type="button" class="btn sm" onclick="document.getElementById('q').value=this.innerText;document.getElementById('q').focus()">Which three process steps have the highest average processing time?</button>
+    <button type="button" class="btn sm" onclick="document.getElementById('q').value=this.innerText;document.getElementById('q').focus()">In which run did machine d1 have the highest utilization?</button>
+  </div>
+  <div class="ask"><input id="q" name="question" placeholder="Which machine was idle the longest in run 12-18-6-1541?" autofocus>
+    <button class="btn primary" type="submit" onclick="this.innerText='Looking it up'">Ask</button>
+    </div>
+</form>
+
+
+</main>
+</div>
+<script src="static/demo.js"></script>
+</body>
+</html>

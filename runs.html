@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation runs · Fab Execution Intelligence</title>
+<link rel="preload" href="static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+
+<div class="app" id="app">
+<nav class="sidebar" aria-label="Main">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><b>Fab Execution<br>Intelligence</b></a>
+  <div class="scope"><b>Two-Stage Mini-Fab</b>18 runs · 12 machines</div>
+  <div class="group-label">Monitor</div>
+  <a class="nav-item" href="index.html" >Overview</a>
+  <a class="nav-item" href="analytics.html" data-missing="1" >Operational requests</a>
+  <a class="nav-item" href="assistant.html" >Ask the assistant</a>
+  <div class="group-label">Records</div>
+  <a class="nav-item" href="runs.html" aria-current=page>Simulation runs</a>
+  <a class="nav-item" href="machines.html" >Machines</a>
+  <a class="nav-item" href="events.html" >State events</a>
+  <a class="nav-item" href="buffers.html" >Buffer records</a>
+  <div class="group-label">Database</div>
+  <a class="nav-item" href="tools.html" data-missing="1" >KPI and SQL tools</a>
+  <a class="nav-item" href="schema.html" >Schema</a>
+  <div class="bottom">CSE 412 · Team 27</div>
+</nav>
+<header class="topbar">
+  <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
+  <a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><span>Fab Execution Intelligence</span></a>
+  <form action="go.html" data-path="/go" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
+  <span class="status"><span class="dot off"></span>Static demo · 3 sample runs</span>
+</header>
+<main class="sheet">
+  <div class="flash demo" role="note"><span><b>Static demo.</b> Three sample runs are preloaded and every page is read-only. Editing, other filters and the assistant need the full app: <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence#quick-start">run it locally</a>.</span></div>
+  <div class="flash err" id="demo-toast" hidden role="status"></div>
+  
+    
+  
+  
+<div class="title-row"><div><h1>Simulation runs</h1>
+  <p class="sub">18 runs of the Two-Stage Cascade Mini-Fab. Deleting a run also deletes its state events and their buffer records.</p></div>
+  <div class="actions"><a class="btn primary" href="runs-new.html" data-missing="1">New run</a></div></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Run</th><th>Configuration</th><th class="n">Horizon</th><th class="n">State intervals</th><th class="n">Buffer records</th>
+    <th class="n">Average utilization</th><th class="n">Loaded</th><th></th></tr></thead>
+  <tbody>
+  <tr><td><a class="id" href="runs-0-18-0-664.html" data-missing="1">0-18-0-664</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">660</td><td class="n">144</td>
+    <td class="n">1.55%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-0-18-0-664-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-0-18-0-664-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-0-6-0-235.html">0-6-0-235</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">230</td><td class="n">48</td>
+    <td class="n">0.51%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-0-6-0-235-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-0-6-0-235-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-0-9-3-484.html" data-missing="1">0-9-3-484</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">448</td><td class="n">96</td>
+    <td class="n">1.03%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-0-9-3-484-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-0-9-3-484-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-12-18-6-1541.html">12-18-6-1541</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">1,333</td><td class="n">288</td>
+    <td class="n">3.11%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-12-18-6-1541-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-12-18-6-1541-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-12-24-0-1417.html" data-missing="1">12-24-0-1417</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">1,324</td><td class="n">288</td>
+    <td class="n">3.10%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-12-24-0-1417-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-12-24-0-1417-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-12-6-0-729.html" data-missing="1">12-6-0-729</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">673</td><td class="n">144</td>
+    <td class="n">1.55%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-12-6-0-729-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-12-6-0-729-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-18-0-0-665.html" data-missing="1">18-0-0-665</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">666</td><td class="n">144</td>
+    <td class="n">1.55%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-18-0-0-665-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-18-0-0-665-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-2-3-1-240.html" data-missing="1">2-3-1-240</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">234</td><td class="n">48</td>
+    <td class="n">0.51%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-2-3-1-240-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-2-3-1-240-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-27-0-9-1496.html">27-0-9-1496</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">1,329</td><td class="n">288</td>
+    <td class="n">3.10%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-27-0-9-1496-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-27-0-9-1496-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-3-2-1-241.html" data-missing="1">3-2-1-241</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">235</td><td class="n">48</td>
+    <td class="n">0.51%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-3-2-1-241-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-3-2-1-241-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-3-3-0-256.html" data-missing="1">3-3-0-256</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">234</td><td class="n">48</td>
+    <td class="n">0.51%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-3-3-0-256-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-3-3-0-256-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-36-0-0-1307.html" data-missing="1">36-0-0-1307</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">1,308</td><td class="n">288</td>
+    <td class="n">3.10%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-36-0-0-1307-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-36-0-0-1307-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-6-0-0-235.html" data-missing="1">6-0-0-235</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">230</td><td class="n">48</td>
+    <td class="n">0.51%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-6-0-0-235-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-6-0-0-235-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-6-12-0-760.html" data-missing="1">6-12-0-760</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">669</td><td class="n">144</td>
+    <td class="n">1.55%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-6-12-0-760-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-6-12-0-760-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-6-6-0-508.html" data-missing="1">6-6-0-508</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">451</td><td class="n">96</td>
+    <td class="n">1.03%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-6-6-0-508-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-6-6-0-508-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-6-9-3-701.html" data-missing="1">6-9-3-701</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">680</td><td class="n">144</td>
+    <td class="n">1.55%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-6-9-3-701-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-6-9-3-701-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-9-0-3-501.html" data-missing="1">9-0-3-501</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">450</td><td class="n">96</td>
+    <td class="n">1.03%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-9-0-3-501-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-9-0-3-501-delete.html" data-missing="1">Delete</a></td></tr>
+  
+  <tr><td><a class="id" href="runs-9-9-0-774.html" data-missing="1">9-9-0-774</a></td><td>Two-Stage Cascade Mini-Fab</td>
+    <td class="n">50,000.00</td><td class="n">672</td><td class="n">144</td>
+    <td class="n">1.55%</td>
+    <td class="n">2026-12-02 15:17</td>
+    <td class="acts"><a class="btn ghost sm" href="runs-9-9-0-774-edit.html" data-missing="1">Edit</a>
+      <a class="btn ghost sm" href="runs-9-9-0-774-delete.html" data-missing="1">Delete</a></td></tr>
+  </tbody>
+</table></div>
+
+</main>
+</div>
+<script src="static/demo.js"></script>
+</body>
+</html>

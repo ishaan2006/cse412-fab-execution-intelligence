@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State events · Fab Execution Intelligence</title>
+<link rel="preload" href="static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+
+<div class="app" id="app">
+<nav class="sidebar" aria-label="Main">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><b>Fab Execution<br>Intelligence</b></a>
+  <div class="scope"><b>Two-Stage Mini-Fab</b>18 runs · 12 machines</div>
+  <div class="group-label">Monitor</div>
+  <a class="nav-item" href="index.html" >Overview</a>
+  <a class="nav-item" href="analytics.html" data-missing="1" >Operational requests</a>
+  <a class="nav-item" href="assistant.html" >Ask the assistant</a>
+  <div class="group-label">Records</div>
+  <a class="nav-item" href="runs.html" >Simulation runs</a>
+  <a class="nav-item" href="machines.html" >Machines</a>
+  <a class="nav-item" href="events.html" aria-current=page>State events</a>
+  <a class="nav-item" href="buffers.html" >Buffer records</a>
+  <div class="group-label">Database</div>
+  <a class="nav-item" href="tools.html" data-missing="1" >KPI and SQL tools</a>
+  <a class="nav-item" href="schema.html" >Schema</a>
+  <div class="bottom">CSE 412 · Team 27</div>
+</nav>
+<header class="topbar">
+  <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
+  <a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><span>Fab Execution Intelligence</span></a>
+  <form action="go.html" data-path="/go" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
+  <span class="status"><span class="dot off"></span>Static demo · 3 sample runs</span>
+</header>
+<main class="sheet">
+  <div class="flash demo" role="note"><span><b>Static demo.</b> Three sample runs are preloaded and every page is read-only. Editing, other filters and the assistant need the full app: <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence#quick-start">run it locally</a>.</span></div>
+  <div class="flash err" id="demo-toast" hidden role="status"></div>
+  
+    
+  
+  
+<div class="title-row"><div><h1>State events</h1>
+  <p class="sub">1,197 state intervals on e1. A dash means the field does not apply to that phase.</p></div>
+  <div class="actions"><a class="btn primary" href="events-new--machine-e1.html" data-missing="1">New event</a></div></div>
+<form data-path="/events" class="filters" method="get" style="margin-bottom:20px">
+  <label>Run <select name="run"><option value="">All runs</option><option >0-18-0-664</option><option >0-6-0-235</option><option >0-9-3-484</option><option >12-18-6-1541</option><option >12-24-0-1417</option><option >12-6-0-729</option><option >18-0-0-665</option><option >2-3-1-240</option><option >27-0-9-1496</option><option >3-2-1-241</option><option >3-3-0-256</option><option >36-0-0-1307</option><option >6-0-0-235</option><option >6-12-0-760</option><option >6-6-0-508</option><option >6-9-3-701</option><option >9-0-3-501</option><option >9-9-0-774</option></select></label>
+  <label>Machine <select name="machine"><option value="">All</option><option >a1</option><option >a2</option><option >b1</option><option >b2</option><option >c1</option><option >c2</option><option >d1</option><option >d2</option><option selected>e1</option><option >e2</option><option >f1</option><option >g1</option></select></label>
+  <label>Phase <select name="phase"><option value="">All</option><option value="busy" >Any busy step</option>
+    <option >idle</option><option >loading</option><option >busy_1</option><option >busy_2</option><option >busy_3</option><option >busy_4</option><option >busy_5</option><option >busy_6</option><option >unloading</option><option >transporting</option><option >setup</option></select></label>
+  <label>From <input name="t0" value="" size="6"></label>
+  <label>To <input name="t1" value="" size="6"></label>
+  <label>Min duration <input name="min_dur" value="" size="5"></label>
+  <label>Buffer <select name="has_buffer"><option value="">Any</option><option value="1" >Has a snapshot</option></select></label>
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn ghost" href="events.html">Reset</a>
+</form>
+<div class="table-wrap"><table>
+  <thead><tr><th class="n">Event</th><th>Run</th><th>Machine</th><th>Phase</th><th class="n">Start</th><th class="n">End</th>
+    <th class="n">Duration</th><th class="n">Step</th><th class="n">Processing</th><th class="n">Transport</th><th class="n">Source row</th><th>Buffer</th></tr></thead>
+  <tbody>
+  <tr><td class="n"><a class="id" href="events-249.html" data-missing="1">249</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td><td class="n">0.00</td><td class="n">390.21</td>
+    <td class="n">390.21</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">1</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-250.html" data-missing="1">250</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#4b5563"></i>setup</span></td><td class="n">390.21</td><td class="n">402.70</td>
+    <td class="n">12.49</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">69</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-251.html" data-missing="1">251</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td><td class="n">402.70</td><td class="n">412.91</td>
+    <td class="n">10.21</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">72</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-252.html" data-missing="1">252</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#0e5a6e"></i>busy_3</span></td><td class="n">412.91</td><td class="n">469.74</td>
+    <td class="n">56.83</td><td class="n">3</td>
+    <td class="n">56.83</td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">74</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-253.html" data-missing="1">253</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>unloading</span></td><td class="n">469.74</td><td class="n">480.71</td>
+    <td class="n">10.97</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">78</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-254.html" data-missing="1">254</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#d68910"></i>transporting</span></td><td class="n">480.71</td><td class="n">490.72</td>
+    <td class="n">10.01</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">10.01</td><td class="n">79</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-255.html" data-missing="1">255</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td><td class="n">490.72</td><td class="n">490.72</td>
+    <td class="n">0.00</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">80</td>
+    <td><span class="id">#73</span></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-256.html" data-missing="1">256</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td><td class="n">490.72</td><td class="n">501.68</td>
+    <td class="n">10.96</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">82</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-257.html" data-missing="1">257</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#0e5a6e"></i>busy_3</span></td><td class="n">501.68</td><td class="n">561.85</td>
+    <td class="n">60.17</td><td class="n">3</td>
+    <td class="n">60.17</td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">85</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-258.html" data-missing="1">258</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>unloading</span></td><td class="n">561.85</td><td class="n">572.80</td>
+    <td class="n">10.95</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">90</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-259.html" data-missing="1">259</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#d68910"></i>transporting</span></td><td class="n">572.80</td><td class="n">583.73</td>
+    <td class="n">10.94</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">10.94</td><td class="n">91</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-260.html" data-missing="1">260</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td><td class="n">583.73</td><td class="n">689.45</td>
+    <td class="n">105.72</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">93</td>
+    <td><span class="id">#74</span></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-261.html" data-missing="1">261</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td><td class="n">689.45</td><td class="n">699.85</td>
+    <td class="n">10.40</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">117</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-262.html" data-missing="1">262</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#0e5a6e"></i>busy_3</span></td><td class="n">699.85</td><td class="n">756.76</td>
+    <td class="n">56.91</td><td class="n">3</td>
+    <td class="n">56.91</td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">120</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-263.html" data-missing="1">263</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>unloading</span></td><td class="n">756.76</td><td class="n">767.05</td>
+    <td class="n">10.29</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">125</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-264.html" data-missing="1">264</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#d68910"></i>transporting</span></td><td class="n">767.05</td><td class="n">777.56</td>
+    <td class="n">10.51</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">10.51</td><td class="n">126</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-265.html" data-missing="1">265</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td><td class="n">777.56</td><td class="n">777.56</td>
+    <td class="n">0.00</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">127</td>
+    <td><span class="id">#75</span></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-266.html" data-missing="1">266</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td><td class="n">777.56</td><td class="n">787.68</td>
+    <td class="n">10.12</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">129</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-267.html" data-missing="1">267</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#0e5a6e"></i>busy_3</span></td><td class="n">787.68</td><td class="n">846.91</td>
+    <td class="n">59.24</td><td class="n">3</td>
+    <td class="n">59.24</td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">132</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-268.html" data-missing="1">268</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>unloading</span></td><td class="n">846.91</td><td class="n">857.57</td>
+    <td class="n">10.66</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">137</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-269.html" data-missing="1">269</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#d68910"></i>transporting</span></td><td class="n">857.57</td><td class="n">867.73</td>
+    <td class="n">10.16</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">10.16</td><td class="n">138</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-270.html" data-missing="1">270</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td><td class="n">867.73</td><td class="n">967.49</td>
+    <td class="n">99.76</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">139</td>
+    <td><span class="id">#76</span></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-271.html" data-missing="1">271</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#4b5563"></i>setup</span></td><td class="n">967.49</td><td class="n">977.63</td>
+    <td class="n">10.14</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">151</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-272.html" data-missing="1">272</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td><td class="n">977.63</td><td class="n">988.33</td>
+    <td class="n">10.69</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">154</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-273.html" data-missing="1">273</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#0e5a6e"></i>busy_6</span></td><td class="n">988.33</td><td class="n">999.13</td>
+    <td class="n">10.81</td><td class="n">6</td>
+    <td class="n">10.81</td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">155</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-274.html" data-missing="1">274</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>unloading</span></td><td class="n">999.13</td><td class="n">1,009.14</td>
+    <td class="n">10.01</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">157</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-275.html" data-missing="1">275</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#d68910"></i>transporting</span></td><td class="n">1,009.14</td><td class="n">1,019.66</td>
+    <td class="n">10.52</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">10.52</td><td class="n">162</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-276.html" data-missing="1">276</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td><td class="n">1,019.66</td><td class="n">1,019.66</td>
+    <td class="n">0.00</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">163</td>
+    <td><span class="id">#77</span></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-277.html" data-missing="1">277</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td><td class="n">1,019.66</td><td class="n">1,030.40</td>
+    <td class="n">10.74</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">165</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-278.html" data-missing="1">278</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#0e5a6e"></i>busy_6</span></td><td class="n">1,030.40</td><td class="n">1,040.55</td>
+    <td class="n">10.14</td><td class="n">6</td>
+    <td class="n">10.14</td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">169</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-279.html" data-missing="1">279</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>unloading</span></td><td class="n">1,040.55</td><td class="n">1,051.03</td>
+    <td class="n">10.48</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">170</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-280.html" data-missing="1">280</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#d68910"></i>transporting</span></td><td class="n">1,051.03</td><td class="n">1,061.57</td>
+    <td class="n">10.54</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">10.54</td><td class="n">172</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-281.html" data-missing="1">281</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td><td class="n">1,061.57</td><td class="n">1,298.94</td>
+    <td class="n">237.37</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">173</td>
+    <td><span class="id">#78</span></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-282.html" data-missing="1">282</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td><td class="n">1,298.94</td><td class="n">1,309.52</td>
+    <td class="n">10.58</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">183</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-283.html" data-missing="1">283</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#0e5a6e"></i>busy_6</span></td><td class="n">1,309.52</td><td class="n">1,319.73</td>
+    <td class="n">10.20</td><td class="n">6</td>
+    <td class="n">10.20</td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">186</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-284.html" data-missing="1">284</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>unloading</span></td><td class="n">1,319.73</td><td class="n">1,330.35</td>
+    <td class="n">10.62</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">189</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-285.html" data-missing="1">285</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#d68910"></i>transporting</span></td><td class="n">1,330.35</td><td class="n">1,340.53</td>
+    <td class="n">10.18</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">10.18</td><td class="n">194</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-286.html" data-missing="1">286</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td><td class="n">1,340.53</td><td class="n">1,340.53</td>
+    <td class="n">0.00</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">200</td>
+    <td><span class="id">#79</span></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-287.html" data-missing="1">287</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td><td class="n">1,340.53</td><td class="n">1,350.54</td>
+    <td class="n">10.01</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">202</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-288.html" data-missing="1">288</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#0e5a6e"></i>busy_6</span></td><td class="n">1,350.54</td><td class="n">1,360.71</td>
+    <td class="n">10.16</td><td class="n">6</td>
+    <td class="n">10.16</td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">205</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-289.html" data-missing="1">289</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>unloading</span></td><td class="n">1,360.71</td><td class="n">1,370.88</td>
+    <td class="n">10.18</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">207</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-290.html" data-missing="1">290</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#d68910"></i>transporting</span></td><td class="n">1,370.88</td><td class="n">1,381.42</td>
+    <td class="n">10.54</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">10.54</td><td class="n">214</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-291.html" data-missing="1">291</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td><td class="n">1,381.42</td><td class="n">1,673.18</td>
+    <td class="n">291.76</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">216</td>
+    <td><span class="id">#80</span></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-292.html" data-missing="1">292</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#4b5563"></i>setup</span></td><td class="n">1,673.18</td><td class="n">1,683.43</td>
+    <td class="n">10.25</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">267</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-293.html" data-missing="1">293</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td><td class="n">1,683.43</td><td class="n">1,693.82</td>
+    <td class="n">10.39</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">275</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-294.html" data-missing="1">294</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#0e5a6e"></i>busy_3</span></td><td class="n">1,693.82</td><td class="n">1,750.02</td>
+    <td class="n">56.20</td><td class="n">3</td>
+    <td class="n">56.20</td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">280</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-295.html" data-missing="1">295</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>unloading</span></td><td class="n">1,750.02</td><td class="n">1,760.45</td>
+    <td class="n">10.43</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">296</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-296.html" data-missing="1">296</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#d68910"></i>transporting</span></td><td class="n">1,760.45</td><td class="n">1,770.69</td>
+    <td class="n">10.23</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">10.23</td><td class="n">298</td>
+    <td></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-297.html" data-missing="1">297</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td><td class="n">1,770.69</td><td class="n">1,770.69</td>
+    <td class="n">0.00</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">300</td>
+    <td><span class="id">#81</span></td></tr>
+  
+  <tr><td class="n"><a class="id" href="events-298.html" data-missing="1">298</a></td><td class="id">0-18-0-664</td><td>e1</td>
+    <td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td><td class="n">1,770.69</td><td class="n">1,781.58</td>
+    <td class="n">10.89</td><td class="n"><span class="dash">–</span></td>
+    <td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n"><span class="dash" title="NULL: not applicable to this phase">–</span></td><td class="n">302</td>
+    <td></td></tr>
+  </tbody>
+</table></div>
+<div class="pager">
+  <span>1–50 of 1,197</span>
+  <span>
+  <a class="btn sm" href="events--machine-e1--page-2.html">Next</a></span>
+</div>
+
+</main>
+</div>
+<script src="static/demo.js"></script>
+</body>
+</html>

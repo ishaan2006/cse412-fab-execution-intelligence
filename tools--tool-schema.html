@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPI and SQL tools · Fab Execution Intelligence</title>
+<link rel="preload" href="static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+
+<div class="app" id="app">
+<nav class="sidebar" aria-label="Main">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><b>Fab Execution<br>Intelligence</b></a>
+  <div class="scope"><b>Two-Stage Mini-Fab</b>18 runs · 12 machines</div>
+  <div class="group-label">Monitor</div>
+  <a class="nav-item" href="index.html" >Overview</a>
+  <a class="nav-item" href="analytics.html" data-missing="1" >Operational requests</a>
+  <a class="nav-item" href="assistant.html" >Ask the assistant</a>
+  <div class="group-label">Records</div>
+  <a class="nav-item" href="runs.html" >Simulation runs</a>
+  <a class="nav-item" href="machines.html" >Machines</a>
+  <a class="nav-item" href="events.html" >State events</a>
+  <a class="nav-item" href="buffers.html" >Buffer records</a>
+  <div class="group-label">Database</div>
+  <a class="nav-item" href="tools.html" data-missing="1" aria-current=page>KPI and SQL tools</a>
+  <a class="nav-item" href="schema.html" >Schema</a>
+  <div class="bottom">CSE 412 · Team 27</div>
+</nav>
+<header class="topbar">
+  <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
+  <a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><span>Fab Execution Intelligence</span></a>
+  <form action="go.html" data-path="/go" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
+  <span class="status"><span class="dot off"></span>Static demo · 3 sample runs</span>
+</header>
+<main class="sheet">
+  <div class="flash demo" role="note"><span><b>Static demo.</b> Three sample runs are preloaded and every page is read-only. Editing, other filters and the assistant need the full app: <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence#quick-start">run it locally</a>.</span></div>
+  <div class="flash err" id="demo-toast" hidden role="status"></div>
+  
+    
+  
+  
+<div class="title-row"><div><h1>KPI and SQL tools</h1>
+  <p class="sub">The three lookups the assistant uses. They run on a read-only connection that cancels any query after 8 seconds.</p></div></div>
+<nav class="tabs">
+  <a href="tools--tool-kpi.html" >Machine KPI</a>
+  <a href="tools--tool-sql.html" >Read-only SQL</a>
+  <a href="tools--tool-schema.html" aria-selected=true>Schema lookup</a>
+</nav>
+<form data-path="/tools" method="post" style="margin-bottom:24px">
+  <input type="hidden" name="tool" value="schema">
+  
+  <div class="filters"><label>Table <select name="table_name"><option value="">All tables</option>
+    <option >simulation_runs</option><option >machines</option><option >machine_state_events</option><option >buffer_transitions</option></select></label>
+    <button class="btn primary" type="submit">Look up</button></div>
+  
+</form>
+
+
+  
+  <section class="panel"><header><h2 class="id" style="font-size:15px">buffer_transitions</h2><span class="meta">4 columns, 5 constraints</span></header>
+    <table><thead><tr><th>Column</th><th>Type</th><th>Nullable</th><th>Default</th></tr></thead><tbody>
+    <tr><td class="id">buffer_id</td><td>bigint</td><td>no</td><td class="id">nextval(&#39;buffer_transitions_buffer_id_seq&#39;::regclass)</td></tr><tr><td class="id">event_id</td><td>bigint</td><td>no</td><td class="id"></td></tr><tr><td class="id">input_tokens</td><td>ARRAY</td><td>no</td><td class="id">&#39;{}&#39;::text[]</td></tr><tr><td class="id">output_tokens</td><td>jsonb</td><td>no</td><td class="id">&#39;{}&#39;::jsonb</td></tr></tbody></table>
+    <details style="margin-top:12px"><summary>Keys and CHECK constraints</summary><table style="margin-top:8px"><tbody>
+    <tr><td style="white-space:nowrap">check</td><td class="id">CHECK (((cardinality(input_tokens) &gt; 0) OR (output_tokens &lt;&gt; &#39;{}&#39;::jsonb)))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK ((jsonb_typeof(output_tokens) = &#39;object&#39;::text))</td></tr><tr><td style="white-space:nowrap">foreign key</td><td class="id">FOREIGN KEY (event_id) REFERENCES machine_state_events(event_id) ON DELETE CASCADE</td></tr><tr><td style="white-space:nowrap">primary key</td><td class="id">PRIMARY KEY (buffer_id)</td></tr><tr><td style="white-space:nowrap">unique</td><td class="id">UNIQUE (event_id)</td></tr></tbody></table></details>
+  </section><section class="panel"><header><h2 class="id" style="font-size:15px">machine_state_events</h2><span class="meta">11 columns, 16 constraints</span></header>
+    <table><thead><tr><th>Column</th><th>Type</th><th>Nullable</th><th>Default</th></tr></thead><tbody>
+    <tr><td class="id">event_id</td><td>bigint</td><td>no</td><td class="id">nextval(&#39;machine_state_events_event_id_seq&#39;::regclass)</td></tr><tr><td class="id">run_id</td><td>character varying</td><td>no</td><td class="id"></td></tr><tr><td class="id">machine_id</td><td>character varying</td><td>no</td><td class="id"></td></tr><tr><td class="id">source_row</td><td>integer</td><td>no</td><td class="id"></td></tr><tr><td class="id">timestamp_start</td><td>double precision</td><td>no</td><td class="id"></td></tr><tr><td class="id">timestamp_end</td><td>double precision</td><td>no</td><td class="id"></td></tr><tr><td class="id">phase</td><td>character varying</td><td>no</td><td class="id"></td></tr><tr><td class="id">duration</td><td>double precision</td><td>no</td><td class="id"></td></tr><tr><td class="id">step_code</td><td>smallint</td><td>yes</td><td class="id"></td></tr><tr><td class="id">processing_time</td><td>double precision</td><td>yes</td><td class="id"></td></tr><tr><td class="id">transport_time</td><td>double precision</td><td>yes</td><td class="id"></td></tr></tbody></table>
+    <details style="margin-top:12px"><summary>Keys and CHECK constraints</summary><table style="margin-top:8px"><tbody>
+    <tr><td style="white-space:nowrap">check</td><td class="id">CHECK (((timestamp_end &gt;= timestamp_start) AND (timestamp_end &lt; &#39;Infinity&#39;::double precision)))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK ((abs((duration - (timestamp_end - timestamp_start))) &lt; (0.000001)::double precision))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK (((((phase)::text ~ &#39;^busy_[1-6]$&#39;::text) AND (step_code = (SUBSTRING(phase FROM 6))::smallint) AND (processing_time IS NOT NULL)) OR (((phase)::text !~ &#39;^busy_&#39;::text) AND (step_code IS NULL) AND (processing_time IS NULL))))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK ((((phase)::text = &#39;transporting&#39;::text) = (transport_time IS NOT NULL)))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK (((duration &gt;= (0)::double precision) AND (duration &lt; &#39;Infinity&#39;::double precision)))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK (((phase)::text = ANY ((ARRAY[&#39;idle&#39;::character varying, &#39;loading&#39;::character varying, &#39;busy_1&#39;::character varying, &#39;busy_2&#39;::character varying, &#39;busy_3&#39;::character varying, &#39;busy_4&#39;::character varying, &#39;busy_5&#39;::character varying, &#39;busy_6&#39;::character varying, &#39;unloading&#39;::character varying, &#39;transporting&#39;::character varying, &#39;setup&#39;::character varying])::text[])))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK (((processing_time &gt;= (0)::double precision) AND (processing_time &lt; &#39;Infinity&#39;::double precision)))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK ((source_row &gt; 0))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK (((step_code &gt;= 1) AND (step_code &lt;= 6)))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK (((timestamp_start &gt;= (0)::double precision) AND (timestamp_start &lt; &#39;Infinity&#39;::double precision)))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK (((transport_time &gt;= (0)::double precision) AND (transport_time &lt; &#39;Infinity&#39;::double precision)))</td></tr><tr><td style="white-space:nowrap">foreign key</td><td class="id">FOREIGN KEY (machine_id) REFERENCES machines(machine_id) ON DELETE RESTRICT</td></tr><tr><td style="white-space:nowrap">foreign key</td><td class="id">FOREIGN KEY (run_id) REFERENCES simulation_runs(run_id) ON DELETE CASCADE</td></tr><tr><td style="white-space:nowrap">primary key</td><td class="id">PRIMARY KEY (event_id)</td></tr><tr><td style="white-space:nowrap">unique</td><td class="id">UNIQUE (run_id, machine_id, source_row)</td></tr><tr><td style="white-space:nowrap">unique</td><td class="id">UNIQUE (run_id, machine_id, timestamp_start, phase)</td></tr></tbody></table></details>
+  </section><section class="panel"><header><h2 class="id" style="font-size:15px">machines</h2><span class="meta">3 columns, 4 constraints</span></header>
+    <table><thead><tr><th>Column</th><th>Type</th><th>Nullable</th><th>Default</th></tr></thead><tbody>
+    <tr><td class="id">machine_id</td><td>character varying</td><td>no</td><td class="id"></td></tr><tr><td class="id">stage_number</td><td>smallint</td><td>no</td><td class="id"></td></tr><tr><td class="id">machine_type</td><td>character</td><td>no</td><td class="id"></td></tr></tbody></table>
+    <details style="margin-top:12px"><summary>Keys and CHECK constraints</summary><table style="margin-top:8px"><tbody>
+    <tr><td style="white-space:nowrap">check</td><td class="id">CHECK ((btrim((machine_id)::text) &lt;&gt; &#39;&#39;::text))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK ((machine_type = ANY (ARRAY[&#39;A&#39;::bpchar, &#39;B&#39;::bpchar, &#39;C&#39;::bpchar, &#39;D&#39;::bpchar, &#39;E&#39;::bpchar, &#39;F&#39;::bpchar, &#39;G&#39;::bpchar])))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK ((stage_number = ANY (ARRAY[1, 2])))</td></tr><tr><td style="white-space:nowrap">primary key</td><td class="id">PRIMARY KEY (machine_id)</td></tr></tbody></table></details>
+  </section><section class="panel"><header><h2 class="id" style="font-size:15px">simulation_runs</h2><span class="meta">4 columns, 4 constraints</span></header>
+    <table><thead><tr><th>Column</th><th>Type</th><th>Nullable</th><th>Default</th></tr></thead><tbody>
+    <tr><td class="id">run_id</td><td>character varying</td><td>no</td><td class="id"></td></tr><tr><td class="id">configuration_name</td><td>character varying</td><td>no</td><td class="id"></td></tr><tr><td class="id">total_duration</td><td>double precision</td><td>no</td><td class="id"></td></tr><tr><td class="id">loaded_at</td><td>timestamp without time zone</td><td>no</td><td class="id">LOCALTIMESTAMP</td></tr></tbody></table>
+    <details style="margin-top:12px"><summary>Keys and CHECK constraints</summary><table style="margin-top:8px"><tbody>
+    <tr><td style="white-space:nowrap">check</td><td class="id">CHECK ((btrim((configuration_name)::text) &lt;&gt; &#39;&#39;::text))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK ((btrim((run_id)::text) &lt;&gt; &#39;&#39;::text))</td></tr><tr><td style="white-space:nowrap">check</td><td class="id">CHECK (((total_duration &gt; (0)::double precision) AND (total_duration &lt; &#39;Infinity&#39;::double precision)))</td></tr><tr><td style="white-space:nowrap">primary key</td><td class="id">PRIMARY KEY (run_id)</td></tr></tbody></table></details>
+  </section>
+  
+
+
+</main>
+</div>
+<script src="static/demo.js"></script>
+</body>
+</html>

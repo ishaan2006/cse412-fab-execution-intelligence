@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buffer backlog · Fab Execution Intelligence</title>
+<link rel="preload" href="static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+
+<div class="app" id="app">
+<nav class="sidebar" aria-label="Main">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><b>Fab Execution<br>Intelligence</b></a>
+  <div class="scope"><b>Two-Stage Mini-Fab</b>18 runs · 12 machines</div>
+  <div class="group-label">Monitor</div>
+  <a class="nav-item" href="index.html" >Overview</a>
+  <a class="nav-item" href="analytics.html" data-missing="1" aria-current=page>Operational requests</a>
+  <a class="nav-item" href="assistant.html" >Ask the assistant</a>
+  <div class="group-label">Records</div>
+  <a class="nav-item" href="runs.html" >Simulation runs</a>
+  <a class="nav-item" href="machines.html" >Machines</a>
+  <a class="nav-item" href="events.html" >State events</a>
+  <a class="nav-item" href="buffers.html" >Buffer records</a>
+  <div class="group-label">Database</div>
+  <a class="nav-item" href="tools.html" data-missing="1" >KPI and SQL tools</a>
+  <a class="nav-item" href="schema.html" >Schema</a>
+  <div class="bottom">CSE 412 · Team 27</div>
+</nav>
+<header class="topbar">
+  <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
+  <a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><span>Fab Execution Intelligence</span></a>
+  <form action="go.html" data-path="/go" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
+  <span class="status"><span class="dot off"></span>Static demo · 3 sample runs</span>
+</header>
+<main class="sheet">
+  <div class="flash demo" role="note"><span><b>Static demo.</b> Three sample runs are preloaded and every page is read-only. Editing, other filters and the assistant need the full app: <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence#quick-start">run it locally</a>.</span></div>
+  <div class="flash err" id="demo-toast" hidden role="status"></div>
+  
+    
+  
+  
+<div class="title-row"><div><h1>Operational requests</h1>
+  <p class="sub">The five questions from our proposal, each answered by one SQL query on a read-only connection.</p></div></div>
+<nav class="tabs"><a href="analytics--q-q1.html" >Idle time</a><a href="analytics--q-q2.html" >Utilization</a><a href="analytics--q-q3.html" >Long transfers</a><a href="analytics--q-q4.html" >Slowest steps</a><a href="analytics--q-q5.html" aria-selected=true>Buffer backlog</a></nav>
+<div class="title-row" style="margin-bottom:16px"><div><h2 style="font-size:16px;font-weight:600">When did a machine start loading while its input buffer held at least N wafer tokens?</h2>
+  <p class="sub">Asked by the operations analyst. 424 rows, first 300 shown.</p></div>
+  <div class="actions"><a class="btn" href="analytics-export.csv--min_tokens-3--q-q5.html" data-missing="1">Download CSV</a></div></div>
+<form data-path="/analytics" class="filters" method="get" style="margin-bottom:24px">
+  <input type="hidden" name="q" value="q5">
+  
+  
+  <label>Run <select name="run_filter"><option value="">All runs</option><option >0-18-0-664</option><option >0-6-0-235</option><option >0-9-3-484</option><option >12-18-6-1541</option><option >12-24-0-1417</option><option >12-6-0-729</option><option >18-0-0-665</option><option >2-3-1-240</option><option >27-0-9-1496</option><option >3-2-1-241</option><option >3-3-0-256</option><option >36-0-0-1307</option><option >6-0-0-235</option><option >6-12-0-760</option><option >6-6-0-508</option><option >6-9-3-701</option><option >9-0-3-501</option><option >9-9-0-774</option></select></label>
+  
+  
+  <label>At least N wafers waiting <input name="min_tokens" type="number" min="0" value="3" style="width:80px"></label>
+  <button class="btn primary" type="submit">Run query</button>
+</form>
+
+
+<div class="">
+  
+  <div class="table-wrap"><table>
+    <thead><tr><th class="">Run id</th><th class="">Machine id</th><th class="n">Loading time</th><th class="n">Pending tokens</th><th class="">Input tokens</th></tr></thead>
+    <tbody><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c1</td>
+      <td class="n">325.507</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c1</td>
+      <td class="n">490.715</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb0, Pb1</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c1</td>
+      <td class="n">583.732</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb3, Pb4</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c1</td>
+      <td class="n">660.347</td>
+      <td class="n">3</td>
+      <td class="">Pb11, Pb10, Pb9</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c1</td>
+      <td class="n">777.559</td>
+      <td class="n">3</td>
+      <td class="">Pb8, Pb6, Pb7</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c1</td>
+      <td class="n">867.730</td>
+      <td class="n">3</td>
+      <td class="">Pb11, Pb9, Pb10</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c1</td>
+      <td class="n">1,608.811</td>
+      <td class="n">3</td>
+      <td class="">Pb14, Pb13, Pb12</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c1</td>
+      <td class="n">1,770.686</td>
+      <td class="n">3</td>
+      <td class="">Pb14, Pb12, Pb13</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c1</td>
+      <td class="n">1,858.034</td>
+      <td class="n">3</td>
+      <td class="">Pb17, Pb15, Pb16</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c2</td>
+      <td class="n">1,321.167</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c2</td>
+      <td class="n">1,639.374</td>
+      <td class="n">3</td>
+      <td class="">Pb8, Pb7, Pb6</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c2</td>
+      <td class="n">1,704.478</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c2</td>
+      <td class="n">1,996.673</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb4, Pb3</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c2</td>
+      <td class="n">2,454.401</td>
+      <td class="n">3</td>
+      <td class="">Pb8, Pb7, Pb6</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c2</td>
+      <td class="n">2,531.680</td>
+      <td class="n">3</td>
+      <td class="">Pb14, Pb13, Pb12</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c2</td>
+      <td class="n">2,701.763</td>
+      <td class="n">3</td>
+      <td class="">Pb17, Pb16, Pb15</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c2</td>
+      <td class="n">2,910.906</td>
+      <td class="n">3</td>
+      <td class="">Pb11, Pb10, Pb9</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c2</td>
+      <td class="n">3,367.838</td>
+      <td class="n">3</td>
+      <td class="">Pb14, Pb13, Pb12</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">c2</td>
+      <td class="n">3,824.419</td>
+      <td class="n">3</td>
+      <td class="">Pb17, Pb16, Pb15</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">d1</td>
+      <td class="n">361.507</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb4, Pb3</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">d1</td>
+      <td class="n">624.347</td>
+      <td class="n">3</td>
+      <td class="">Pb8, Pb7, Pb6</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">d1</td>
+      <td class="n">1,644.811</td>
+      <td class="n">3</td>
+      <td class="">Pb17, Pb16, Pb15</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">d2</td>
+      <td class="n">1,363.080</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb4, Pb3</td></tr><tr>
+      <td class=""><span class="id">0-18-0-664</span></td>
+      <td class="">d2</td>
+      <td class="n">1,680.264</td>
+      <td class="n">3</td>
+      <td class="">Pb11, Pb10, Pb9</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">c1</td>
+      <td class="n">325.507</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">c1</td>
+      <td class="n">490.715</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb0, Pb1</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">c1</td>
+      <td class="n">583.732</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb3, Pb4</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">c2</td>
+      <td class="n">1,233.254</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">c2</td>
+      <td class="n">1,317.366</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb4, Pb3</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">c2</td>
+      <td class="n">1,604.897</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">c2</td>
+      <td class="n">1,908.760</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb4, Pb3</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">d1</td>
+      <td class="n">361.507</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb4, Pb3</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">c1</td>
+      <td class="n">313.507</td>
+      <td class="n">3</td>
+      <td class="">Pb1, TW0, Pb0</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">c1</td>
+      <td class="n">478.715</td>
+      <td class="n">3</td>
+      <td class="">Pb0, TW0, Pb1</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">c1</td>
+      <td class="n">571.732</td>
+      <td class="n">3</td>
+      <td class="">Pb2, TW1, Pb3</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">c1</td>
+      <td class="n">638.630</td>
+      <td class="n">3</td>
+      <td class="">Pb8, Pb7, Pb6</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">c1</td>
+      <td class="n">765.559</td>
+      <td class="n">3</td>
+      <td class="">Pb4, TW2, Pb5</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">c1</td>
+      <td class="n">857.985</td>
+      <td class="n">3</td>
+      <td class="">Pb7, Pb6, Pb8</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">c2</td>
+      <td class="n">1,311.380</td>
+      <td class="n">3</td>
+      <td class="">TW0, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">c2</td>
+      <td class="n">1,632.802</td>
+      <td class="n">3</td>
+      <td class="">TW2, Pb4, Pb5</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">c2</td>
+      <td class="n">1,697.906</td>
+      <td class="n">3</td>
+      <td class="">Pb7, Pb6, Pb8</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">c2</td>
+      <td class="n">1,954.426</td>
+      <td class="n">3</td>
+      <td class="">Pb2, TW1, Pb3</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">c2</td>
+      <td class="n">2,393.898</td>
+      <td class="n">3</td>
+      <td class="">TW2, Pb4, Pb5</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">c2</td>
+      <td class="n">2,840.634</td>
+      <td class="n">3</td>
+      <td class="">Pb7, Pb6, Pb8</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">d1</td>
+      <td class="n">337.507</td>
+      <td class="n">3</td>
+      <td class="">Pb3, TW1, Pb2</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">d1</td>
+      <td class="n">612.347</td>
+      <td class="n">3</td>
+      <td class="">Pb5, TW2, Pb4</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">d2</td>
+      <td class="n">1,358.242</td>
+      <td class="n">3</td>
+      <td class="">Pb2, TW1, Pb3</td></tr><tr>
+      <td class=""><span class="id">0-9-3-484</span></td>
+      <td class="">d2</td>
+      <td class="n">1,674.285</td>
+      <td class="n">3</td>
+      <td class="">TW0, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">301.507</td>
+      <td class="n">3</td>
+      <td class="">Pa0, TW0, Pb0</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">466.715</td>
+      <td class="n">3</td>
+      <td class="">TW0, Pa0, Pb0</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">564.031</td>
+      <td class="n">3</td>
+      <td class="">Pb1, Pa1, Pa2</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">630.928</td>
+      <td class="n">3</td>
+      <td class="">Pa5, Pb3, Pa4</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">760.874</td>
+      <td class="n">3</td>
+      <td class="">TW1, Pb2, Pa3</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">856.596</td>
+      <td class="n">3</td>
+      <td class="">Pa5, Pb3, Pa4</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">922.166</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pb5, Pa7</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">1,062.046</td>
+      <td class="n">3</td>
+      <td class="">TW2, Pb4, Pa6</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">1,153.753</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pb5, Pa7</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">1,890.701</td>
+      <td class="n">3</td>
+      <td class="">Pa9, TW3, Pb6</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">2,069.958</td>
+      <td class="n">3</td>
+      <td class="">Pb6, TW3, Pa9</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">2,199.728</td>
+      <td class="n">3</td>
+      <td class="">Pa11, Pb7, Pa10</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">2,362.553</td>
+      <td class="n">3</td>
+      <td class="">Pb7, Pa11, Pa10</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">2,457.549</td>
+      <td class="n">3</td>
+      <td class="">TW4, Pb9, Pb8</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">3,182.299</td>
+      <td class="n">3</td>
+      <td class="">Pb11, TW5, Pb10</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">3,350.604</td>
+      <td class="n">3</td>
+      <td class="">TW5, Pb11, Pb10</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">3,445.373</td>
+      <td class="n">3</td>
+      <td class="">Pb14, Pb12, Pb13</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n">3,629.689</td>
+      <td class="n">3</td>
+      <td class="">Pb16, Pb17, Pb15</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">1,588.021</td>
+      <td class="n">3</td>
+      <td class="">Pb1, TW0, Pb0</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">1,917.763</td>
+      <td class="n">3</td>
+      <td class="">TW1, Pa3, Pa4</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">1,982.866</td>
+      <td class="n">3</td>
+      <td class="">Pb4, Pb3, Pb2</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">2,227.554</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa2, Pa0</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">2,666.743</td>
+      <td class="n">3</td>
+      <td class="">TW1, Pa3, Pa4</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">2,901.125</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pa9, Pa7</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">3,139.968</td>
+      <td class="n">3</td>
+      <td class="">Pb4, Pb3, Pb2</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">3,263.303</td>
+      <td class="n">3</td>
+      <td class="">Pa10, Pa11, TW4</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">3,572.329</td>
+      <td class="n">3</td>
+      <td class="">Pb9, Pb8, Pb7</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">4,051.855</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pa9, Pa7</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">4,290.788</td>
+      <td class="n">3</td>
+      <td class="">Pb14, Pb13, Pb12</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">4,487.565</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb6, TW3</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">4,587.731</td>
+      <td class="n">3</td>
+      <td class="">Pb16, Pb15, Pb17</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">4,939.966</td>
+      <td class="n">3</td>
+      <td class="">Pa10, Pa11, TW4</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">5,389.118</td>
+      <td class="n">3</td>
+      <td class="">Pb9, Pb8, Pb7</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">5,835.403</td>
+      <td class="n">3</td>
+      <td class="">TW5, Pb10, Pb11</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">6,302.970</td>
+      <td class="n">3</td>
+      <td class="">Pb14, Pb13, Pb12</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n">6,760.501</td>
+      <td class="n">3</td>
+      <td class="">Pb16, Pb15, Pb17</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d1</td>
+      <td class="n">317.507</td>
+      <td class="n">3</td>
+      <td class="">Pa2, Pb1, Pa1</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d1</td>
+      <td class="n">600.347</td>
+      <td class="n">3</td>
+      <td class="">Pa3, TW1, Pb2</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d1</td>
+      <td class="n">900.818</td>
+      <td class="n">3</td>
+      <td class="">Pa6, TW2, Pb4</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d1</td>
+      <td class="n">2,227.435</td>
+      <td class="n">3</td>
+      <td class="">Pb9, TW4, Pb8</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d1</td>
+      <td class="n">3,210.006</td>
+      <td class="n">3</td>
+      <td class="">Pb14, Pb13, Pb12</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d1</td>
+      <td class="n">3,473.428</td>
+      <td class="n">3</td>
+      <td class="">Pb17, Pb16, Pb15</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d2</td>
+      <td class="n">1,635.039</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa2, Pa0</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d2</td>
+      <td class="n">1,945.968</td>
+      <td class="n">3</td>
+      <td class="">Pb1, TW0, Pb0</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d2</td>
+      <td class="n">2,267.145</td>
+      <td class="n">3</td>
+      <td class="">Pa5, Pa6, TW2</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d2</td>
+      <td class="n">2,960.806</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb6, TW3</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d2</td>
+      <td class="n">3,584.358</td>
+      <td class="n">3</td>
+      <td class="">Pa5, Pa6, TW2</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d2</td>
+      <td class="n">4,110.985</td>
+      <td class="n">3</td>
+      <td class="">TW5, Pb10, Pb11</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">309.507</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pb0, Pa0</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">474.715</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pb0, Pa0</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">572.031</td>
+      <td class="n">3</td>
+      <td class="">Pa2, Pb1, Pa3</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">638.928</td>
+      <td class="n">3</td>
+      <td class="">Pb4, Pa6, Pa5</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">767.590</td>
+      <td class="n">3</td>
+      <td class="">Pb3, Pa4, Pb2</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">855.142</td>
+      <td class="n">3</td>
+      <td class="">Pa5, Pb4, Pa6</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">924.818</td>
+      <td class="n">3</td>
+      <td class="">Pa10, Pb6, Pa9</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">1,069.887</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pb5, Pa7</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">1,159.145</td>
+      <td class="n">3</td>
+      <td class="">Pa10, Pb6, Pa9</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">1,898.701</td>
+      <td class="n">3</td>
+      <td class="">Pb8, Pa11, Pb7</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">2,078.210</td>
+      <td class="n">3</td>
+      <td class="">Pb8, Pb7, Pa11</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">2,207.728</td>
+      <td class="n">3</td>
+      <td class="">Pb11, Pb10, Pb9</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">2,369.002</td>
+      <td class="n">3</td>
+      <td class="">Pb10, Pb11, Pb9</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">2,459.743</td>
+      <td class="n">3</td>
+      <td class="">Pb14, Pb13, Pb12</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">3,190.299</td>
+      <td class="n">3</td>
+      <td class="">Pb17, Pb16, Pb15</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">3,355.878</td>
+      <td class="n">3</td>
+      <td class="">Pb17, Pb15, Pb16</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">3,445.094</td>
+      <td class="n">3</td>
+      <td class="">Pb18, Pb20, Pb19</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c1</td>
+      <td class="n">3,638.278</td>
+      <td class="n">3</td>
+      <td class="">Pb22, Pb23, Pb21</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">1,594.889</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa3, Pa0</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">1,926.084</td>
+      <td class="n">3</td>
+      <td class="">Pa6, Pa4, Pa2</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">1,991.187</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb4, Pb3</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">2,247.164</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">2,695.116</td>
+      <td class="n">3</td>
+      <td class="">Pa6, Pa4, Pa2</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">2,908.761</td>
+      <td class="n">3</td>
+      <td class="">Pa11, Pa9, Pa10</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">3,157.921</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb4, Pb3</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">3,271.303</td>
+      <td class="n">3</td>
+      <td class="">Pb10, Pb9, Pb11</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">3,580.329</td>
+      <td class="n">3</td>
+      <td class="">Pb14, Pb13, Pb12</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">4,077.517</td>
+      <td class="n">3</td>
+      <td class="">Pa11, Pa9, Pa10</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">4,313.774</td>
+      <td class="n">3</td>
+      <td class="">Pb20, Pb18, Pb19</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">4,436.079</td>
+      <td class="n">3</td>
+      <td class="">Pb22, Pb21, Pb23</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">4,539.737</td>
+      <td class="n">3</td>
+      <td class="">Pb8, Pb7, Pb6</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">5,007.740</td>
+      <td class="n">3</td>
+      <td class="">Pb10, Pb9, Pb11</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">5,461.910</td>
+      <td class="n">3</td>
+      <td class="">Pb14, Pb13, Pb12</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">5,921.692</td>
+      <td class="n">3</td>
+      <td class="">Pb17, Pb16, Pb15</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">6,380.399</td>
+      <td class="n">3</td>
+      <td class="">Pb20, Pb18, Pb19</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">c2</td>
+      <td class="n">6,832.033</td>
+      <td class="n">3</td>
+      <td class="">Pb22, Pb21, Pb23</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">d1</td>
+      <td class="n">325.507</td>
+      <td class="n">3</td>
+      <td class="">Pa3, Pa2, Pb1</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">d1</td>
+      <td class="n">608.347</td>
+      <td class="n">3</td>
+      <td class="">Pb3, Pa4, Pb2</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">d1</td>
+      <td class="n">908.818</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pb5, Pa7</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">d1</td>
+      <td class="n">2,235.435</td>
+      <td class="n">3</td>
+      <td class="">Pb14, Pb13, Pb12</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">d1</td>
+      <td class="n">3,218.006</td>
+      <td class="n">3</td>
+      <td class="">Pb20, Pb19, Pb18</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">d1</td>
+      <td class="n">3,481.428</td>
+      <td class="n">3</td>
+      <td class="">Pb23, Pb22, Pb21</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">d2</td>
+      <td class="n">1,641.289</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">d2</td>
+      <td class="n">1,966.531</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa3, Pa0</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">d2</td>
+      <td class="n">2,274.919</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pa7, Pa5</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">d2</td>
+      <td class="n">2,968.806</td>
+      <td class="n">3</td>
+      <td class="">Pb8, Pb7, Pb6</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">d2</td>
+      <td class="n">3,607.343</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pa7, Pa5</td></tr><tr>
+      <td class=""><span class="id">12-24-0-1417</span></td>
+      <td class="">d2</td>
+      <td class="n">4,114.175</td>
+      <td class="n">3</td>
+      <td class="">Pb17, Pb16, Pb15</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c1</td>
+      <td class="n">309.507</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pb0, Pa0</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c1</td>
+      <td class="n">474.715</td>
+      <td class="n">3</td>
+      <td class="">Pb0, Pa1, Pa0</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c1</td>
+      <td class="n">572.031</td>
+      <td class="n">3</td>
+      <td class="">Pa2, Pb1, Pa3</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c1</td>
+      <td class="n">638.928</td>
+      <td class="n">3</td>
+      <td class="">Pb4, Pa6, Pa5</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c1</td>
+      <td class="n">767.590</td>
+      <td class="n">3</td>
+      <td class="">Pb3, Pa4, Pb2</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c1</td>
+      <td class="n">855.142</td>
+      <td class="n">3</td>
+      <td class="">Pa5, Pb4, Pa6</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c1</td>
+      <td class="n">924.818</td>
+      <td class="n">3</td>
+      <td class="">Pa11, Pa10, Pa9</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c1</td>
+      <td class="n">1,069.887</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pa8, Pa7</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c1</td>
+      <td class="n">1,162.671</td>
+      <td class="n">3</td>
+      <td class="">Pa10, Pa11, Pa9</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c2</td>
+      <td class="n">1,593.876</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa3, Pa0</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c2</td>
+      <td class="n">1,926.336</td>
+      <td class="n">3</td>
+      <td class="">Pa4, Pa6, Pa2</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c2</td>
+      <td class="n">1,991.439</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb4, Pb3</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c2</td>
+      <td class="n">2,246.151</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c2</td>
+      <td class="n">2,317.335</td>
+      <td class="n">3</td>
+      <td class="">Pa10, Pa11, Pa9</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c2</td>
+      <td class="n">2,529.447</td>
+      <td class="n">3</td>
+      <td class="">Pa4, Pa6, Pa2</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c2</td>
+      <td class="n">3,296.596</td>
+      <td class="n">3</td>
+      <td class="">Pb5, Pb4, Pb3</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c2</td>
+      <td class="n">3,579.643</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pa5, Pa7</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">c2</td>
+      <td class="n">4,030.258</td>
+      <td class="n">3</td>
+      <td class="">Pa10, Pa11, Pa9</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">d1</td>
+      <td class="n">325.507</td>
+      <td class="n">3</td>
+      <td class="">Pa3, Pa2, Pb1</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">d1</td>
+      <td class="n">608.347</td>
+      <td class="n">3</td>
+      <td class="">Pb3, Pa4, Pb2</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">d1</td>
+      <td class="n">908.818</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pb5, Pa7</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">d2</td>
+      <td class="n">1,640.578</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">d2</td>
+      <td class="n">1,965.518</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa3, Pa0</td></tr><tr>
+      <td class=""><span class="id">12-6-0-729</span></td>
+      <td class="">d2</td>
+      <td class="n">2,274.919</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pa5, Pa7</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c1</td>
+      <td class="n">317.507</td>
+      <td class="n">3</td>
+      <td class="">Pa2, Pa1, Pa0</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c1</td>
+      <td class="n">482.715</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa2, Pa0</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c1</td>
+      <td class="n">575.732</td>
+      <td class="n">3</td>
+      <td class="">Pa4, Pa5, Pa3</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c1</td>
+      <td class="n">642.630</td>
+      <td class="n">3</td>
+      <td class="">Pa11, Pa10, Pa9</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c1</td>
+      <td class="n">769.559</td>
+      <td class="n">3</td>
+      <td class="">Pa7, Pa8, Pa6</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c1</td>
+      <td class="n">859.730</td>
+      <td class="n">3</td>
+      <td class="">Pa10, Pa11, Pa9</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c1</td>
+      <td class="n">940.818</td>
+      <td class="n">3</td>
+      <td class="">Pa14, Pa13, Pa12</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c1</td>
+      <td class="n">1,111.061</td>
+      <td class="n">3</td>
+      <td class="">Pa13, Pa14, Pa12</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c1</td>
+      <td class="n">1,914.701</td>
+      <td class="n">3</td>
+      <td class="">Pa17, Pa16, Pa15</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c1</td>
+      <td class="n">2,076.482</td>
+      <td class="n">3</td>
+      <td class="">Pa16, Pa17, Pa15</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c2</td>
+      <td class="n">1,313.167</td>
+      <td class="n">3</td>
+      <td class="">Pa2, Pa1, Pa0</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c2</td>
+      <td class="n">1,622.185</td>
+      <td class="n">3</td>
+      <td class="">Pa5, Pa4, Pa3</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c2</td>
+      <td class="n">1,687.289</td>
+      <td class="n">3</td>
+      <td class="">Pa2, Pa1, Pa0</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c2</td>
+      <td class="n">1,954.270</td>
+      <td class="n">3</td>
+      <td class="">Pa11, Pa10, Pa9</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c2</td>
+      <td class="n">2,018.558</td>
+      <td class="n">3</td>
+      <td class="">Pa14, Pa13, Pa12</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c2</td>
+      <td class="n">2,290.656</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pa7, Pa6</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c2</td>
+      <td class="n">2,838.712</td>
+      <td class="n">3</td>
+      <td class="">Pa17, Pa16, Pa15</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c2</td>
+      <td class="n">3,064.860</td>
+      <td class="n">3</td>
+      <td class="">Pa11, Pa10, Pa9</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c2</td>
+      <td class="n">3,366.258</td>
+      <td class="n">3</td>
+      <td class="">Pa14, Pa13, Pa12</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">c2</td>
+      <td class="n">3,820.895</td>
+      <td class="n">3</td>
+      <td class="">Pa17, Pa16, Pa15</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">d1</td>
+      <td class="n">341.507</td>
+      <td class="n">3</td>
+      <td class="">Pa5, Pa4, Pa3</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">d1</td>
+      <td class="n">616.347</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pa7, Pa6</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">d2</td>
+      <td class="n">1,666.683</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pa7, Pa6</td></tr><tr>
+      <td class=""><span class="id">18-0-0-665</span></td>
+      <td class="">d2</td>
+      <td class="n">1,991.152</td>
+      <td class="n">3</td>
+      <td class="">Pa5, Pa4, Pa3</td></tr><tr>
+      <td class=""><span class="id">2-3-1-240</span></td>
+      <td class="">c1</td>
+      <td class="n">301.507</td>
+      <td class="n">3</td>
+      <td class="">TW0, Pb0, Pa0</td></tr><tr>
+      <td class=""><span class="id">2-3-1-240</span></td>
+      <td class="">c1</td>
+      <td class="n">466.715</td>
+      <td class="n">3</td>
+      <td class="">Pb0, Pa0, TW0</td></tr><tr>
+      <td class=""><span class="id">2-3-1-240</span></td>
+      <td class="">c1</td>
+      <td class="n">564.031</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pa1</td></tr><tr>
+      <td class=""><span class="id">2-3-1-240</span></td>
+      <td class="">c2</td>
+      <td class="n">1,310.640</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa0, TW0</td></tr><tr>
+      <td class=""><span class="id">2-3-1-240</span></td>
+      <td class="">c2</td>
+      <td class="n">1,666.209</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa0, TW0</td></tr><tr>
+      <td class=""><span class="id">2-3-1-240</span></td>
+      <td class="">c2</td>
+      <td class="n">1,947.929</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">2-3-1-240</span></td>
+      <td class="">d1</td>
+      <td class="n">325.507</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pa1</td></tr><tr>
+      <td class=""><span class="id">2-3-1-240</span></td>
+      <td class="">d2</td>
+      <td class="n">1,357.739</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">309.507</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa0, TW0</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">474.715</td>
+      <td class="n">3</td>
+      <td class="">Pa0, Pa1, TW0</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">572.031</td>
+      <td class="n">3</td>
+      <td class="">TW1, Pa2, Pa3</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">638.928</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pa7, Pa6</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">768.874</td>
+      <td class="n">3</td>
+      <td class="">Pa5, TW2, Pa4</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">860.316</td>
+      <td class="n">3</td>
+      <td class="">Pa7, Pa8, Pa6</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">1,106.038</td>
+      <td class="n">3</td>
+      <td class="">Pa10, TW3, Pa9</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">1,898.701</td>
+      <td class="n">3</td>
+      <td class="">Pa12, TW4, Pa11</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">2,068.224</td>
+      <td class="n">3</td>
+      <td class="">Pa11, Pa12, TW4</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">2,162.273</td>
+      <td class="n">3</td>
+      <td class="">TW5, Pa13, Pa14</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">2,234.401</td>
+      <td class="n">3</td>
+      <td class="">Pa19, Pa18, TW6</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">2,366.850</td>
+      <td class="n">3</td>
+      <td class="">Pa15, Pa16, Pa17</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">2,454.708</td>
+      <td class="n">3</td>
+      <td class="">Pa19, Pa18, TW6</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">3,190.299</td>
+      <td class="n">3</td>
+      <td class="">Pa21, TW7, Pa20</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">3,356.254</td>
+      <td class="n">3</td>
+      <td class="">TW7, Pa20, Pa21</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">3,445.464</td>
+      <td class="n">3</td>
+      <td class="">Pa23, TW8, Pa22</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c1</td>
+      <td class="n">3,642.381</td>
+      <td class="n">3</td>
+      <td class="">Pa25, Pa26, Pa24</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">1,307.380</td>
+      <td class="n">3</td>
+      <td class="">TW0, Pa1, Pa0</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">1,609.590</td>
+      <td class="n">3</td>
+      <td class="">Pa2, TW1, Pa3</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">1,674.694</td>
+      <td class="n">3</td>
+      <td class="">TW0, Pa1, Pa0</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">1,944.032</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pa6, Pa7</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">2,008.320</td>
+      <td class="n">3</td>
+      <td class="">Pa10, TW3, Pa9</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">2,240.859</td>
+      <td class="n">3</td>
+      <td class="">TW2, Pa5, Pa4</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">2,908.761</td>
+      <td class="n">3</td>
+      <td class="">Pa11, TW4, Pa12</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">2,982.982</td>
+      <td class="n">3</td>
+      <td class="">Pa8, Pa6, Pa7</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">3,250.528</td>
+      <td class="n">3</td>
+      <td class="">Pa15, Pa16, Pa17</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">3,313.402</td>
+      <td class="n">3</td>
+      <td class="">TW6, Pa19, Pa18</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">3,556.374</td>
+      <td class="n">3</td>
+      <td class="">Pa11, TW4, Pa12</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">4,103.597</td>
+      <td class="n">3</td>
+      <td class="">TW7, Pa20, Pa21</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">4,251.898</td>
+      <td class="n">3</td>
+      <td class="">TW8, Pa23, Pa22</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">4,438.617</td>
+      <td class="n">3</td>
+      <td class="">Pa26, Pa24, Pa25</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">4,566.625</td>
+      <td class="n">3</td>
+      <td class="">Pa15, Pa16, Pa17</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">5,007.825</td>
+      <td class="n">3</td>
+      <td class="">TW6, Pa19, Pa18</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">5,465.396</td>
+      <td class="n">3</td>
+      <td class="">TW7, Pa20, Pa21</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">5,919.093</td>
+      <td class="n">3</td>
+      <td class="">TW8, Pa23, Pa22</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">c2</td>
+      <td class="n">6,383.465</td>
+      <td class="n">3</td>
+      <td class="">Pa26, Pa24, Pa25</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">d1</td>
+      <td class="n">325.507</td>
+      <td class="n">3</td>
+      <td class="">Pa3, TW1, Pa2</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">d1</td>
+      <td class="n">608.347</td>
+      <td class="n">3</td>
+      <td class="">TW2, Pa5, Pa4</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">d1</td>
+      <td class="n">924.818</td>
+      <td class="n">3</td>
+      <td class="">Pa10, Pa9, TW3</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">d1</td>
+      <td class="n">1,925.375</td>
+      <td class="n">3</td>
+      <td class="">TW5, Pa14, Pa13</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">d1</td>
+      <td class="n">2,207.728</td>
+      <td class="n">3</td>
+      <td class="">Pa17, Pa16, Pa15</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">d1</td>
+      <td class="n">3,216.973</td>
+      <td class="n">3</td>
+      <td class="">TW8, Pa23, Pa22</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">d1</td>
+      <td class="n">3,481.428</td>
+      <td class="n">3</td>
+      <td class="">Pa26, Pa25, Pa24</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">d2</td>
+      <td class="n">1,659.549</td>
+      <td class="n">3</td>
+      <td class="">TW2, Pa5, Pa4</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">d2</td>
+      <td class="n">1,954.834</td>
+      <td class="n">3</td>
+      <td class="">Pa2, TW1, Pa3</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">d2</td>
+      <td class="n">2,961.436</td>
+      <td class="n">3</td>
+      <td class="">TW5, Pa13, Pa14</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">d2</td>
+      <td class="n">3,273.872</td>
+      <td class="n">3</td>
+      <td class="">Pa10, TW3, Pa9</td></tr><tr>
+      <td class=""><span class="id">27-0-9-1496</span></td>
+      <td class="">d2</td>
+      <td class="n">4,285.594</td>
+      <td class="n">3</td>
+      <td class="">TW5, Pa13, Pa14</td></tr><tr>
+      <td class=""><span class="id">3-2-1-241</span></td>
+      <td class="">c1</td>
+      <td class="n">301.507</td>
+      <td class="n">3</td>
+      <td class="">Pb0, TW0, Pa0</td></tr><tr>
+      <td class=""><span class="id">3-2-1-241</span></td>
+      <td class="">c1</td>
+      <td class="n">466.715</td>
+      <td class="n">3</td>
+      <td class="">Pa0, TW0, Pb0</td></tr><tr>
+      <td class=""><span class="id">3-2-1-241</span></td>
+      <td class="">c1</td>
+      <td class="n">564.031</td>
+      <td class="n">3</td>
+      <td class="">Pb1, Pa2, Pa1</td></tr><tr>
+      <td class=""><span class="id">3-2-1-241</span></td>
+      <td class="">c2</td>
+      <td class="n">1,310.640</td>
+      <td class="n">3</td>
+      <td class="">TW0, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">3-2-1-241</span></td>
+      <td class="">c2</td>
+      <td class="n">1,673.546</td>
+      <td class="n">3</td>
+      <td class="">TW0, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">3-2-1-241</span></td>
+      <td class="">c2</td>
+      <td class="n">1,955.266</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa2, Pa0</td></tr><tr>
+      <td class=""><span class="id">3-2-1-241</span></td>
+      <td class="">d1</td>
+      <td class="n">317.507</td>
+      <td class="n">3</td>
+      <td class="">Pa2, Pb1, Pa1</td></tr><tr>
+      <td class=""><span class="id">3-2-1-241</span></td>
+      <td class="">d2</td>
+      <td class="n">1,357.739</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa2, Pa0</td></tr><tr>
+      <td class=""><span class="id">3-3-0-256</span></td>
+      <td class="">c1</td>
+      <td class="n">309.507</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa0, Pb0</td></tr><tr>
+      <td class=""><span class="id">3-3-0-256</span></td>
+      <td class="">c1</td>
+      <td class="n">474.715</td>
+      <td class="n">3</td>
+      <td class="">Pa0, Pb0, Pa1</td></tr><tr>
+      <td class=""><span class="id">3-3-0-256</span></td>
+      <td class="">c1</td>
+      <td class="n">572.031</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pa2, Pb1</td></tr><tr>
+      <td class=""><span class="id">3-3-0-256</span></td>
+      <td class="">c2</td>
+      <td class="n">1,318.640</td>
+      <td class="n">3</td>
+      <td class="">Pa2, Pa1, Pa0</td></tr><tr>
+      <td class=""><span class="id">3-3-0-256</span></td>
+      <td class="">c2</td>
+      <td class="n">1,690.283</td>
+      <td class="n">3</td>
+      <td class="">Pa2, Pa1, Pa0</td></tr><tr>
+      <td class=""><span class="id">3-3-0-256</span></td>
+      <td class="">c2</td>
+      <td class="n">1,970.916</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">3-3-0-256</span></td>
+      <td class="">d1</td>
+      <td class="n">325.507</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pa2, Pb1</td></tr><tr>
+      <td class=""><span class="id">3-3-0-256</span></td>
+      <td class="">d2</td>
+      <td class="n">1,365.739</td>
+      <td class="n">3</td>
+      <td class="">Pb2, Pb1, Pb0</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">317.507</td>
+      <td class="n">3</td>
+      <td class="">Pa2, Pa1, Pa0</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">482.715</td>
+      <td class="n">3</td>
+      <td class="">Pa1, Pa0, Pa2</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">575.732</td>
+      <td class="n">3</td>
+      <td class="">Pa4, Pa3, Pa5</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">642.630</td>
+      <td class="n">3</td>
+      <td class="">Pa11, Pa10, Pa9</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">769.559</td>
+      <td class="n">3</td>
+      <td class="">Pa7, Pa6, Pa8</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">859.730</td>
+      <td class="n">3</td>
+      <td class="">Pa10, Pa9, Pa11</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">940.818</td>
+      <td class="n">3</td>
+      <td class="">Pa14, Pa13, Pa12</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">1,111.061</td>
+      <td class="n">3</td>
+      <td class="">Pa13, Pa12, Pa14</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">1,914.701</td>
+      <td class="n">3</td>
+      <td class="">Pa17, Pa16, Pa15</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">2,076.482</td>
+      <td class="n">3</td>
+      <td class="">Pa16, Pa15, Pa17</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">2,169.021</td>
+      <td class="n">3</td>
+      <td class="">Pa19, Pa18, Pa20</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">2,242.401</td>
+      <td class="n">3</td>
+      <td class="">Pa26, Pa25, Pa24</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">2,376.964</td>
+      <td class="n">3</td>
+      <td class="">Pa22, Pa21, Pa23</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">2,468.356</td>
+      <td class="n">3</td>
+      <td class="">Pa25, Pa24, Pa26</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">3,206.299</td>
+      <td class="n">3</td>
+      <td class="">Pa29, Pa28, Pa27</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">3,375.359</td>
+      <td class="n">3</td>
+      <td class="">Pa28, Pa27, Pa29</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">3,462.962</td>
+      <td class="n">3</td>
+      <td class="">Pa31, Pa30, Pa32</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c1</td>
+      <td class="n">3,652.112</td>
+      <td class="n">3</td>
+      <td class="">Pa34, Pa33, Pa35</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">1,313.167</td>
+      <td class="n">3</td>
+      <td class="">Pa0, Pa2, Pa1</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">1,622.185</td>
+      <td class="n">3</td>
+      <td class="">Pa3, Pa5, Pa4</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">1,687.289</td>
+      <td class="n">3</td>
+      <td class="">Pa0, Pa2, Pa1</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">1,954.270</td>
+      <td class="n">3</td>
+      <td class="">Pa9, Pa11, Pa10</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">2,018.558</td>
+      <td class="n">3</td>
+      <td class="">Pa12, Pa14, Pa13</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">2,290.656</td>
+      <td class="n">3</td>
+      <td class="">Pa6, Pa8, Pa7</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">2,921.977</td>
+      <td class="n">3</td>
+      <td class="">Pa15, Pa17, Pa16</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">2,998.657</td>
+      <td class="n">3</td>
+      <td class="">Pa18, Pa20, Pa19</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">3,064.860</td>
+      <td class="n">3</td>
+      <td class="">Pa9, Pa11, Pa10</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">3,261.663</td>
+      <td class="n">3</td>
+      <td class="">Pa21, Pa23, Pa22</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">3,366.258</td>
+      <td class="n">3</td>
+      <td class="">Pa12, Pa14, Pa13</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">3,662.164</td>
+      <td class="n">3</td>
+      <td class="">Pa15, Pa17, Pa16</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">4,119.048</td>
+      <td class="n">3</td>
+      <td class="">Pa27, Pa29, Pa28</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">4,358.162</td>
+      <td class="n">3</td>
+      <td class="">Pa30, Pa32, Pa31</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">4,436.622</td>
+      <td class="n">3</td>
+      <td class="">Pa18, Pa20, Pa19</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">4,732.941</td>
+      <td class="n">3</td>
+      <td class="">Pa21, Pa23, Pa22</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">5,189.445</td>
+      <td class="n">3</td>
+      <td class="">Pa24, Pa26, Pa25</td></tr><tr>
+      <td class=""><span class="id">36-0-0-1307</span></td>
+      <td class="">c2</td>
+      <td class="n">5,651.515</td>
+      <td class="n">3</td>
+      <td class="">Pa27, Pa29, Pa28</td></tr></tbody>
+  </table></div>
+</div>
+
+<details style="margin-top:24px"><summary>The SQL behind this answer</summary><pre class="sql">SELECT r.run_id, m.machine_id,
+       round(e.timestamp_start::numeric, 3) AS loading_time,
+       cardinality(b.input_tokens) AS pending_tokens,
+       array_to_string(b.input_tokens, &#39;, &#39;) AS input_tokens
+FROM simulation_runs r
+JOIN machine_state_events e ON e.run_id = r.run_id
+JOIN machines m ON m.machine_id = e.machine_id
+JOIN buffer_transitions b ON b.event_id = e.event_id
+WHERE e.phase = &#39;loading&#39;
+  AND cardinality(b.input_tokens) &gt;= %(min_tokens)s
+  AND (%(run_filter)s = &#39;&#39; OR r.run_id = %(run_filter)s)
+ORDER BY r.run_id, m.machine_id, e.timestamp_start, e.source_row</pre></details>
+
+</main>
+</div>
+<script src="static/demo.js"></script>
+</body>
+</html>

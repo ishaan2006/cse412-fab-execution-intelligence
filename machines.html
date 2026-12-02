@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machines · Fab Execution Intelligence</title>
+<link rel="preload" href="static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+
+<div class="app" id="app">
+<nav class="sidebar" aria-label="Main">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><b>Fab Execution<br>Intelligence</b></a>
+  <div class="scope"><b>Two-Stage Mini-Fab</b>18 runs · 12 machines</div>
+  <div class="group-label">Monitor</div>
+  <a class="nav-item" href="index.html" >Overview</a>
+  <a class="nav-item" href="analytics.html" data-missing="1" >Operational requests</a>
+  <a class="nav-item" href="assistant.html" >Ask the assistant</a>
+  <div class="group-label">Records</div>
+  <a class="nav-item" href="runs.html" >Simulation runs</a>
+  <a class="nav-item" href="machines.html" aria-current=page>Machines</a>
+  <a class="nav-item" href="events.html" >State events</a>
+  <a class="nav-item" href="buffers.html" >Buffer records</a>
+  <div class="group-label">Database</div>
+  <a class="nav-item" href="tools.html" data-missing="1" >KPI and SQL tools</a>
+  <a class="nav-item" href="schema.html" >Schema</a>
+  <div class="bottom">CSE 412 · Team 27</div>
+</nav>
+<header class="topbar">
+  <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
+  <a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><span>Fab Execution Intelligence</span></a>
+  <form action="go.html" data-path="/go" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
+  <span class="status"><span class="dot off"></span>Static demo · 3 sample runs</span>
+</header>
+<main class="sheet">
+  <div class="flash demo" role="note"><span><b>Static demo.</b> Three sample runs are preloaded and every page is read-only. Editing, other filters and the assistant need the full app: <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence#quick-start">run it locally</a>.</span></div>
+  <div class="flash err" id="demo-toast" hidden role="status"></div>
+  
+    
+  
+  
+<div class="title-row"><div><h1>Machines</h1>
+  <p class="sub">12 physical machines across two stages. A machine with state history cannot be deleted.</p></div>
+  <div class="actions"><a class="btn primary" href="machines-new.html" data-missing="1">New machine</a></div></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Machine</th><th>Stage</th><th>Type</th><th class="n">Runs</th><th class="n">State intervals</th><th class="n">Busy time, all runs</th><th></th></tr></thead>
+  <tbody>
+  <tr><td><a href="events--machine-a1.html">a1</a></td><td>1</td><td>A</td>
+    <td class="n">18</td><td class="n">548</td><td class="n">27,081.29</td>
+    <td class="acts"><a class="btn ghost sm" href="machines-a1-edit.html" data-missing="1">Edit</a>
+      <form class="inline" method="post" action="machines-a1-delete.html" data-path="/machines/a1/delete"
+            onsubmit="return confirm('Delete machine a1?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  
+  <tr><td><a href="events--machine-b1.html">b1</a></td><td>1</td><td>B</td>
+    <td class="n">18</td><td class="n">548</td><td class="n">26,659.67</td>
+    <td class="acts"><a class="btn ghost sm" href="machines-b1-edit.html" data-missing="1">Edit</a>
+      <form class="inline" method="post" action="machines-b1-delete.html" data-path="/machines/b1/delete"
+            onsubmit="return confirm('Delete machine b1?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  
+  <tr><td><a href="events--machine-c1.html">c1</a></td><td>1</td><td>C</td>
+    <td class="n">18</td><td class="n">813</td><td class="n">4,961.51</td>
+    <td class="acts"><a class="btn ghost sm" href="machines-c1-edit.html" data-missing="1">Edit</a>
+      <form class="inline" method="post" action="machines-c1-delete.html" data-path="/machines/c1/delete"
+            onsubmit="return confirm('Delete machine c1?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  
+  <tr><td><a href="events--machine-d1.html">d1</a></td><td>1</td><td>D</td>
+    <td class="n">18</td><td class="n">283</td><td class="n">1,655.73</td>
+    <td class="acts"><a class="btn ghost sm" href="machines-d1-edit.html" data-missing="1">Edit</a>
+      <form class="inline" method="post" action="machines-d1-delete.html" data-path="/machines/d1/delete"
+            onsubmit="return confirm('Delete machine d1?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  
+  <tr><td><a href="events--machine-e1.html">e1</a></td><td>1</td><td>E</td>
+    <td class="n">18</td><td class="n">1,197</td><td class="n">7,245.61</td>
+    <td class="acts"><a class="btn ghost sm" href="machines-e1-edit.html" data-missing="1">Edit</a>
+      <form class="inline" method="post" action="machines-e1-delete.html" data-path="/machines/e1/delete"
+            onsubmit="return confirm('Delete machine e1?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  
+  <tr><td><a href="events--machine-f1.html">f1</a></td><td>1</td><td>F</td>
+    <td class="n">18</td><td class="n">1,210</td><td class="n">7,273.79</td>
+    <td class="acts"><a class="btn ghost sm" href="machines-f1-edit.html" data-missing="1">Edit</a>
+      <form class="inline" method="post" action="machines-f1-delete.html" data-path="/machines/f1/delete"
+            onsubmit="return confirm('Delete machine f1?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  
+  <tr><td><a href="events--machine-g1.html">g1</a></td><td>1</td><td>G</td>
+    <td class="n">18</td><td class="n">1,201</td><td class="n">7,256.80</td>
+    <td class="acts"><a class="btn ghost sm" href="machines-g1-edit.html" data-missing="1">Edit</a>
+      <form class="inline" method="post" action="machines-g1-delete.html" data-path="/machines/g1/delete"
+            onsubmit="return confirm('Delete machine g1?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  
+  <tr><td><a href="events--machine-a2.html">a2</a></td><td>2</td><td>A</td>
+    <td class="n">18</td><td class="n">658</td><td class="n">32,552.03</td>
+    <td class="acts"><a class="btn ghost sm" href="machines-a2-edit.html" data-missing="1">Edit</a>
+      <form class="inline" method="post" action="machines-a2-delete.html" data-path="/machines/a2/delete"
+            onsubmit="return confirm('Delete machine a2?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  
+  <tr><td><a href="events--machine-b2.html">b2</a></td><td>2</td><td>B</td>
+    <td class="n">18</td><td class="n">438</td><td class="n">21,077.47</td>
+    <td class="acts"><a class="btn ghost sm" href="machines-b2-edit.html" data-missing="1">Edit</a>
+      <form class="inline" method="post" action="machines-b2-delete.html" data-path="/machines/b2/delete"
+            onsubmit="return confirm('Delete machine b2?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  
+  <tr><td><a href="events--machine-c2.html">c2</a></td><td>2</td><td>C</td>
+    <td class="n">18</td><td class="n">848</td><td class="n">5,184.83</td>
+    <td class="acts"><a class="btn ghost sm" href="machines-c2-edit.html" data-missing="1">Edit</a>
+      <form class="inline" method="post" action="machines-c2-delete.html" data-path="/machines/c2/delete"
+            onsubmit="return confirm('Delete machine c2?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  
+  <tr><td><a href="events--machine-d2.html">d2</a></td><td>2</td><td>D</td>
+    <td class="n">18</td><td class="n">248</td><td class="n">1,434.73</td>
+    <td class="acts"><a class="btn ghost sm" href="machines-d2-edit.html" data-missing="1">Edit</a>
+      <form class="inline" method="post" action="machines-d2-delete.html" data-path="/machines/d2/delete"
+            onsubmit="return confirm('Delete machine d2?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  
+  <tr><td><a href="events--machine-e2.html">e2</a></td><td>2</td><td>E</td>
+    <td class="n">18</td><td class="n">3,834</td><td class="n">21,659.57</td>
+    <td class="acts"><a class="btn ghost sm" href="machines-e2-edit.html" data-missing="1">Edit</a>
+      <form class="inline" method="post" action="machines-e2-delete.html" data-path="/machines/e2/delete"
+            onsubmit="return confirm('Delete machine e2?')"><button class="btn ghost sm">Delete</button></form></td></tr>
+  </tbody>
+</table></div>
+
+</main>
+</div>
+<script src="static/demo.js"></script>
+</body>
+</html>

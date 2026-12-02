@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long transfers · Fab Execution Intelligence</title>
+<link rel="preload" href="static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+
+<div class="app" id="app">
+<nav class="sidebar" aria-label="Main">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><b>Fab Execution<br>Intelligence</b></a>
+  <div class="scope"><b>Two-Stage Mini-Fab</b>18 runs · 12 machines</div>
+  <div class="group-label">Monitor</div>
+  <a class="nav-item" href="index.html" >Overview</a>
+  <a class="nav-item" href="analytics.html" data-missing="1" aria-current=page>Operational requests</a>
+  <a class="nav-item" href="assistant.html" >Ask the assistant</a>
+  <div class="group-label">Records</div>
+  <a class="nav-item" href="runs.html" >Simulation runs</a>
+  <a class="nav-item" href="machines.html" >Machines</a>
+  <a class="nav-item" href="events.html" >State events</a>
+  <a class="nav-item" href="buffers.html" >Buffer records</a>
+  <div class="group-label">Database</div>
+  <a class="nav-item" href="tools.html" data-missing="1" >KPI and SQL tools</a>
+  <a class="nav-item" href="schema.html" >Schema</a>
+  <div class="bottom">CSE 412 · Team 27</div>
+</nav>
+<header class="topbar">
+  <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
+  <a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><span>Fab Execution Intelligence</span></a>
+  <form action="go.html" data-path="/go" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
+  <span class="status"><span class="dot off"></span>Static demo · 3 sample runs</span>
+</header>
+<main class="sheet">
+  <div class="flash demo" role="note"><span><b>Static demo.</b> Three sample runs are preloaded and every page is read-only. Editing, other filters and the assistant need the full app: <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence#quick-start">run it locally</a>.</span></div>
+  <div class="flash err" id="demo-toast" hidden role="status"></div>
+  
+    
+  
+  
+<div class="title-row"><div><h1>Operational requests</h1>
+  <p class="sub">The five questions from our proposal, each answered by one SQL query on a read-only connection.</p></div></div>
+<nav class="tabs"><a href="analytics--q-q1.html" >Idle time</a><a href="analytics--q-q2.html" >Utilization</a><a href="analytics--q-q3.html" aria-selected=true>Long transfers</a><a href="analytics--q-q4.html" >Slowest steps</a><a href="analytics--q-q5.html" >Buffer backlog</a></nav>
+<div class="title-row" style="margin-bottom:16px"><div><h2 style="font-size:16px;font-weight:600">Which transport events took longer than a threshold, and what was the machine doing just before?</h2>
+  <p class="sub">Asked by the maintenance manager. 27 rows.</p></div>
+  <div class="actions"><a class="btn" href="analytics-export.csv--q-q3--run_filter-0-6-0-235--threshold-2.1.html" data-missing="1">Download CSV</a></div></div>
+<form data-path="/analytics" class="filters" method="get" style="margin-bottom:24px">
+  <input type="hidden" name="q" value="q3">
+  
+  
+  <label>Run <select name="run_filter"><option value="">All runs</option><option >0-18-0-664</option><option selected>0-6-0-235</option><option >0-9-3-484</option><option >12-18-6-1541</option><option >12-24-0-1417</option><option >12-6-0-729</option><option >18-0-0-665</option><option >2-3-1-240</option><option >27-0-9-1496</option><option >3-2-1-241</option><option >3-3-0-256</option><option >36-0-0-1307</option><option >6-0-0-235</option><option >6-12-0-760</option><option >6-6-0-508</option><option >6-9-3-701</option><option >9-0-3-501</option><option >9-9-0-774</option></select></label>
+  <label>Transport longer than <input name="threshold" value="2.1" size="5"></label>
+  
+  
+  <button class="btn primary" type="submit">Run query</button>
+</form>
+
+
+<div class="">
+  
+  <div class="table-wrap"><table>
+    <thead><tr><th class="">Run id</th><th class="">Machine id</th><th class="n">Event id</th><th class="n">Start time</th><th class="n">Transport time</th><th class="">Prior phase</th></tr></thead>
+    <tbody><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">c1</td>
+      <td class="n"><a class="id" href="events-714.html">714</a></td>
+      <td class="n">553.631</td>
+      <td class="n">2.188</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">c2</td>
+      <td class="n"><a class="id" href="events-730.html">730</a></td>
+      <td class="n">1,380.281</td>
+      <td class="n">2.188</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">c2</td>
+      <td class="n"><a class="id" href="events-740.html">740</a></td>
+      <td class="n">1,970.894</td>
+      <td class="n">2.154</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-754.html">754</a></td>
+      <td class="n">480.709</td>
+      <td class="n">10.006</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-759.html">759</a></td>
+      <td class="n">572.795</td>
+      <td class="n">10.937</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-765.html">765</a></td>
+      <td class="n">920.977</td>
+      <td class="n">10.771</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-770.html">770</a></td>
+      <td class="n">1,005.719</td>
+      <td class="n">10.140</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-777.html">777</a></td>
+      <td class="n">1,388.457</td>
+      <td class="n">10.006</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-783.html">783</a></td>
+      <td class="n">1,493.041</td>
+      <td class="n">10.397</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-789.html">789</a></td>
+      <td class="n">1,594.126</td>
+      <td class="n">10.771</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-795.html">795</a></td>
+      <td class="n">1,694.766</td>
+      <td class="n">10.695</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-801.html">801</a></td>
+      <td class="n">1,796.579</td>
+      <td class="n">10.142</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-807.html">807</a></td>
+      <td class="n">1,898.137</td>
+      <td class="n">10.623</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-813.html">813</a></td>
+      <td class="n">2,036.579</td>
+      <td class="n">10.974</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-819.html">819</a></td>
+      <td class="n">2,088.607</td>
+      <td class="n">10.233</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-825.html">825</a></td>
+      <td class="n">2,140.137</td>
+      <td class="n">10.120</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-831.html">831</a></td>
+      <td class="n">2,338.519</td>
+      <td class="n">10.463</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-837.html">837</a></td>
+      <td class="n">2,390.940</td>
+      <td class="n">10.630</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-843.html">843</a></td>
+      <td class="n">2,443.009</td>
+      <td class="n">10.308</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-850.html">850</a></td>
+      <td class="n">480.709</td>
+      <td class="n">10.006</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-855.html">855</a></td>
+      <td class="n">572.795</td>
+      <td class="n">10.937</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-861.html">861</a></td>
+      <td class="n">920.977</td>
+      <td class="n">10.771</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-866.html">866</a></td>
+      <td class="n">1,005.719</td>
+      <td class="n">10.140</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-873.html">873</a></td>
+      <td class="n">480.709</td>
+      <td class="n">10.006</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-878.html">878</a></td>
+      <td class="n">572.795</td>
+      <td class="n">10.937</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-884.html">884</a></td>
+      <td class="n">920.977</td>
+      <td class="n">10.771</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">0-6-0-235</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-889.html">889</a></td>
+      <td class="n">1,005.719</td>
+      <td class="n">10.140</td>
+      <td class="">unloading</td></tr></tbody>
+  </table></div>
+</div>
+
+<details style="margin-top:24px"><summary>The SQL behind this answer</summary><pre class="sql">WITH history AS (
+    SELECT run_id, machine_id, event_id, timestamp_start, transport_time,
+           lag(phase) OVER (
+               PARTITION BY run_id, machine_id
+               ORDER BY timestamp_start, source_row
+           ) AS prior_phase
+    FROM machine_state_events
+)
+SELECT run_id, machine_id, event_id,
+       round(timestamp_start::numeric, 3) AS start_time,
+       round(transport_time::numeric, 3) AS transport_time, prior_phase
+FROM history WHERE transport_time &gt; %(threshold)s
+  AND (%(run_filter)s = &#39;&#39; OR run_id = %(run_filter)s)
+ORDER BY run_id, machine_id, timestamp_start, event_id</pre></details>
+
+</main>
+</div>
+<script src="static/demo.js"></script>
+</body>
+</html>

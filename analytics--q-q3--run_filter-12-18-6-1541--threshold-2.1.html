@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long transfers · Fab Execution Intelligence</title>
+<link rel="preload" href="static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+
+<div class="app" id="app">
+<nav class="sidebar" aria-label="Main">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><b>Fab Execution<br>Intelligence</b></a>
+  <div class="scope"><b>Two-Stage Mini-Fab</b>18 runs · 12 machines</div>
+  <div class="group-label">Monitor</div>
+  <a class="nav-item" href="index.html" >Overview</a>
+  <a class="nav-item" href="analytics.html" data-missing="1" aria-current=page>Operational requests</a>
+  <a class="nav-item" href="assistant.html" >Ask the assistant</a>
+  <div class="group-label">Records</div>
+  <a class="nav-item" href="runs.html" >Simulation runs</a>
+  <a class="nav-item" href="machines.html" >Machines</a>
+  <a class="nav-item" href="events.html" >State events</a>
+  <a class="nav-item" href="buffers.html" >Buffer records</a>
+  <div class="group-label">Database</div>
+  <a class="nav-item" href="tools.html" data-missing="1" >KPI and SQL tools</a>
+  <a class="nav-item" href="schema.html" >Schema</a>
+  <div class="bottom">CSE 412 · Team 27</div>
+</nav>
+<header class="topbar">
+  <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
+  <a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><span>Fab Execution Intelligence</span></a>
+  <form action="go.html" data-path="/go" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
+  <span class="status"><span class="dot off"></span>Static demo · 3 sample runs</span>
+</header>
+<main class="sheet">
+  <div class="flash demo" role="note"><span><b>Static demo.</b> Three sample runs are preloaded and every page is read-only. Editing, other filters and the assistant need the full app: <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence#quick-start">run it locally</a>.</span></div>
+  <div class="flash err" id="demo-toast" hidden role="status"></div>
+  
+    
+  
+  
+<div class="title-row"><div><h1>Operational requests</h1>
+  <p class="sub">The five questions from our proposal, each answered by one SQL query on a read-only connection.</p></div></div>
+<nav class="tabs"><a href="analytics--q-q1.html" >Idle time</a><a href="analytics--q-q2.html" >Utilization</a><a href="analytics--q-q3.html" aria-selected=true>Long transfers</a><a href="analytics--q-q4.html" >Slowest steps</a><a href="analytics--q-q5.html" >Buffer backlog</a></nav>
+<div class="title-row" style="margin-bottom:16px"><div><h2 style="font-size:16px;font-weight:600">Which transport events took longer than a threshold, and what was the machine doing just before?</h2>
+  <p class="sub">Asked by the maintenance manager. 187 rows.</p></div>
+  <div class="actions"><a class="btn" href="analytics-export.csv--q-q3--run_filter-12-18-6-1541--threshold-2.1.html" data-missing="1">Download CSV</a></div></div>
+<form data-path="/analytics" class="filters" method="get" style="margin-bottom:24px">
+  <input type="hidden" name="q" value="q3">
+  
+  
+  <label>Run <select name="run_filter"><option value="">All runs</option><option >0-18-0-664</option><option >0-6-0-235</option><option >0-9-3-484</option><option selected>12-18-6-1541</option><option >12-24-0-1417</option><option >12-6-0-729</option><option >18-0-0-665</option><option >2-3-1-240</option><option >27-0-9-1496</option><option >3-2-1-241</option><option >3-3-0-256</option><option >36-0-0-1307</option><option >6-0-0-235</option><option >6-12-0-760</option><option >6-6-0-508</option><option >6-9-3-701</option><option >9-0-3-501</option><option >9-9-0-774</option></select></label>
+  <label>Transport longer than <input name="threshold" value="2.1" size="5"></label>
+  
+  
+  <button class="btn primary" type="submit">Run query</button>
+</form>
+
+
+<div class="">
+  
+  <div class="table-wrap"><table>
+    <thead><tr><th class="">Run id</th><th class="">Machine id</th><th class="n">Event id</th><th class="n">Start time</th><th class="n">Transport time</th><th class="">Prior phase</th></tr></thead>
+    <tbody><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">a1</td>
+      <td class="n"><a class="id" href="events-1358.html">1358</a></td>
+      <td class="n">1,230.078</td>
+      <td class="n">2.192</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">a1</td>
+      <td class="n"><a class="id" href="events-1368.html">1368</a></td>
+      <td class="n">1,916.290</td>
+      <td class="n">2.118</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">a1</td>
+      <td class="n"><a class="id" href="events-1378.html">1378</a></td>
+      <td class="n">2,573.071</td>
+      <td class="n">2.121</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">a1</td>
+      <td class="n"><a class="id" href="events-1383.html">1383</a></td>
+      <td class="n">2,910.937</td>
+      <td class="n">2.126</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">a1</td>
+      <td class="n"><a class="id" href="events-1398.html">1398</a></td>
+      <td class="n">4,084.462</td>
+      <td class="n">2.188</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">a2</td>
+      <td class="n"><a class="id" href="events-1419.html">1419</a></td>
+      <td class="n">2,621.102</td>
+      <td class="n">2.192</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">a2</td>
+      <td class="n"><a class="id" href="events-1429.html">1429</a></td>
+      <td class="n">3,261.184</td>
+      <td class="n">2.118</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">a2</td>
+      <td class="n"><a class="id" href="events-1439.html">1439</a></td>
+      <td class="n">3,994.049</td>
+      <td class="n">2.121</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">a2</td>
+      <td class="n"><a class="id" href="events-1444.html">1444</a></td>
+      <td class="n">4,288.662</td>
+      <td class="n">2.126</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">a2</td>
+      <td class="n"><a class="id" href="events-1459.html">1459</a></td>
+      <td class="n">5,792.927</td>
+      <td class="n">2.188</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">b1</td>
+      <td class="n"><a class="id" href="events-1495.html">1495</a></td>
+      <td class="n">1,246.078</td>
+      <td class="n">2.192</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">b1</td>
+      <td class="n"><a class="id" href="events-1505.html">1505</a></td>
+      <td class="n">1,888.583</td>
+      <td class="n">2.118</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">b1</td>
+      <td class="n"><a class="id" href="events-1515.html">1515</a></td>
+      <td class="n">2,545.364</td>
+      <td class="n">2.121</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">b1</td>
+      <td class="n"><a class="id" href="events-1520.html">1520</a></td>
+      <td class="n">2,883.230</td>
+      <td class="n">2.126</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">b1</td>
+      <td class="n"><a class="id" href="events-1535.html">1535</a></td>
+      <td class="n">3,846.414</td>
+      <td class="n">2.188</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">b2</td>
+      <td class="n"><a class="id" href="events-1556.html">1556</a></td>
+      <td class="n">2,898.932</td>
+      <td class="n">2.192</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">b2</td>
+      <td class="n"><a class="id" href="events-1566.html">1566</a></td>
+      <td class="n">3,585.145</td>
+      <td class="n">2.118</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">b2</td>
+      <td class="n"><a class="id" href="events-1576.html">1576</a></td>
+      <td class="n">4,462.323</td>
+      <td class="n">2.121</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">b2</td>
+      <td class="n"><a class="id" href="events-1581.html">1581</a></td>
+      <td class="n">4,888.474</td>
+      <td class="n">2.126</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n"><a class="id" href="events-1592.html">1592</a></td>
+      <td class="n">529.631</td>
+      <td class="n">2.188</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n"><a class="id" href="events-1602.html">1602</a></td>
+      <td class="n">693.063</td>
+      <td class="n">2.154</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n"><a class="id" href="events-1612.html">1612</a></td>
+      <td class="n">920.062</td>
+      <td class="n">2.105</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n"><a class="id" href="events-1617.html">1617</a></td>
+      <td class="n">984.431</td>
+      <td class="n">2.109</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n"><a class="id" href="events-1627.html">1627</a></td>
+      <td class="n">1,214.519</td>
+      <td class="n">2.108</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n"><a class="id" href="events-1642.html">1642</a></td>
+      <td class="n">2,262.761</td>
+      <td class="n">2.130</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n"><a class="id" href="events-1652.html">1652</a></td>
+      <td class="n">2,520.135</td>
+      <td class="n">2.200</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n"><a class="id" href="events-1662.html">1662</a></td>
+      <td class="n">3,413.247</td>
+      <td class="n">2.192</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c1</td>
+      <td class="n"><a class="id" href="events-1667.html">1667</a></td>
+      <td class="n">3,507.028</td>
+      <td class="n">2.111</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n"><a class="id" href="events-1683.html">1683</a></td>
+      <td class="n">1,980.678</td>
+      <td class="n">2.188</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n"><a class="id" href="events-1693.html">1693</a></td>
+      <td class="n">2,289.689</td>
+      <td class="n">2.154</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n"><a class="id" href="events-1703.html">1703</a></td>
+      <td class="n">2,964.590</td>
+      <td class="n">2.105</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n"><a class="id" href="events-1708.html">1708</a></td>
+      <td class="n">3,202.233</td>
+      <td class="n">2.109</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n"><a class="id" href="events-1718.html">1718</a></td>
+      <td class="n">3,633.095</td>
+      <td class="n">2.108</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n"><a class="id" href="events-1733.html">1733</a></td>
+      <td class="n">4,550.599</td>
+      <td class="n">2.130</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n"><a class="id" href="events-1743.html">1743</a></td>
+      <td class="n">5,002.553</td>
+      <td class="n">2.200</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n"><a class="id" href="events-1753.html">1753</a></td>
+      <td class="n">5,898.047</td>
+      <td class="n">2.192</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">c2</td>
+      <td class="n"><a class="id" href="events-1758.html">1758</a></td>
+      <td class="n">6,364.626</td>
+      <td class="n">2.111</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d1</td>
+      <td class="n"><a class="id" href="events-1774.html">1774</a></td>
+      <td class="n">663.262</td>
+      <td class="n">2.188</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d1</td>
+      <td class="n"><a class="id" href="events-1784.html">1784</a></td>
+      <td class="n">2,289.570</td>
+      <td class="n">2.154</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d1</td>
+      <td class="n"><a class="id" href="events-1794.html">1794</a></td>
+      <td class="n">3,536.894</td>
+      <td class="n">2.105</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d2</td>
+      <td class="n"><a class="id" href="events-1805.html">1805</a></td>
+      <td class="n">2,008.884</td>
+      <td class="n">2.188</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d2</td>
+      <td class="n"><a class="id" href="events-1815.html">1815</a></td>
+      <td class="n">3,022.941</td>
+      <td class="n">2.154</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">d2</td>
+      <td class="n"><a class="id" href="events-1825.html">1825</a></td>
+      <td class="n">4,174.451</td>
+      <td class="n">2.105</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1832.html">1832</a></td>
+      <td class="n">456.709</td>
+      <td class="n">10.006</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1838.html">1838</a></td>
+      <td class="n">553.683</td>
+      <td class="n">10.348</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1844.html">1844</a></td>
+      <td class="n">750.717</td>
+      <td class="n">10.157</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1849.html">1849</a></td>
+      <td class="n">837.716</td>
+      <td class="n">10.805</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1854.html">1854</a></td>
+      <td class="n">1,046.342</td>
+      <td class="n">10.142</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1859.html">1859</a></td>
+      <td class="n">1,135.538</td>
+      <td class="n">10.205</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1865.html">1865</a></td>
+      <td class="n">1,272.805</td>
+      <td class="n">10.540</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1871.html">1871</a></td>
+      <td class="n">1,319.512</td>
+      <td class="n">10.233</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1876.html">1876</a></td>
+      <td class="n">1,603.725</td>
+      <td class="n">10.655</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1882.html">1882</a></td>
+      <td class="n">1,651.272</td>
+      <td class="n">10.463</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1888.html">1888</a></td>
+      <td class="n">1,955.764</td>
+      <td class="n">10.910</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1894.html">1894</a></td>
+      <td class="n">2,055.005</td>
+      <td class="n">10.962</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1899.html">1899</a></td>
+      <td class="n">2,341.600</td>
+      <td class="n">10.555</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1905.html">1905</a></td>
+      <td class="n">2,434.629</td>
+      <td class="n">10.778</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1911.html">1911</a></td>
+      <td class="n">2,592.468</td>
+      <td class="n">10.637</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1917.html">1917</a></td>
+      <td class="n">2,640.216</td>
+      <td class="n">10.723</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1923.html">1923</a></td>
+      <td class="n">2,922.537</td>
+      <td class="n">10.124</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1929.html">1929</a></td>
+      <td class="n">2,968.647</td>
+      <td class="n">10.591</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1935.html">1935</a></td>
+      <td class="n">3,336.731</td>
+      <td class="n">10.850</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1940.html">1940</a></td>
+      <td class="n">3,426.519</td>
+      <td class="n">10.876</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1945.html">1945</a></td>
+      <td class="n">3,617.446</td>
+      <td class="n">10.271</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1951.html">1951</a></td>
+      <td class="n">3,789.438</td>
+      <td class="n">10.902</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1956.html">1956</a></td>
+      <td class="n">3,879.856</td>
+      <td class="n">10.999</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e1</td>
+      <td class="n"><a class="id" href="events-1961.html">1961</a></td>
+      <td class="n">4,117.865</td>
+      <td class="n">10.662</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-1968.html">1968</a></td>
+      <td class="n">1,743.223</td>
+      <td class="n">10.006</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-1974.html">1974</a></td>
+      <td class="n">1,840.197</td>
+      <td class="n">10.348</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-1980.html">1980</a></td>
+      <td class="n">1,935.812</td>
+      <td class="n">10.157</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-1986.html">1986</a></td>
+      <td class="n">2,031.167</td>
+      <td class="n">10.523</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-1992.html">1992</a></td>
+      <td class="n">2,125.096</td>
+      <td class="n">10.577</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-1998.html">1998</a></td>
+      <td class="n">2,217.393</td>
+      <td class="n">10.161</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2004.html">2004</a></td>
+      <td class="n">2,313.766</td>
+      <td class="n">10.395</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2010.html">2010</a></td>
+      <td class="n">2,406.835</td>
+      <td class="n">10.038</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2016.html">2016</a></td>
+      <td class="n">2,461.416</td>
+      <td class="n">10.207</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2022.html">2022</a></td>
+      <td class="n">2,508.135</td>
+      <td class="n">10.999</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2028.html">2028</a></td>
+      <td class="n">2,556.017</td>
+      <td class="n">10.308</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2034.html">2034</a></td>
+      <td class="n">2,656.188</td>
+      <td class="n">10.555</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2040.html">2040</a></td>
+      <td class="n">2,710.849</td>
+      <td class="n">10.778</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2046.html">2046</a></td>
+      <td class="n">2,767.197</td>
+      <td class="n">10.163</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2052.html">2052</a></td>
+      <td class="n">2,821.155</td>
+      <td class="n">10.880</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2058.html">2058</a></td>
+      <td class="n">2,925.995</td>
+      <td class="n">10.711</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2064.html">2064</a></td>
+      <td class="n">3,028.572</td>
+      <td class="n">10.100</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2070.html">2070</a></td>
+      <td class="n">3,129.894</td>
+      <td class="n">10.074</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2076.html">2076</a></td>
+      <td class="n">3,225.739</td>
+      <td class="n">10.599</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2082.html">2082</a></td>
+      <td class="n">3,320.224</td>
+      <td class="n">10.271</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2088.html">2088</a></td>
+      <td class="n">3,372.746</td>
+      <td class="n">10.902</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2094.html">2094</a></td>
+      <td class="n">3,426.725</td>
+      <td class="n">10.062</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2100.html">2100</a></td>
+      <td class="n">3,473.887</td>
+      <td class="n">10.248</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2106.html">2106</a></td>
+      <td class="n">3,573.907</td>
+      <td class="n">10.451</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2112.html">2112</a></td>
+      <td class="n">3,673.878</td>
+      <td class="n">10.716</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2118.html">2118</a></td>
+      <td class="n">3,729.053</td>
+      <td class="n">10.775</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2124.html">2124</a></td>
+      <td class="n">3,785.382</td>
+      <td class="n">10.197</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2130.html">2130</a></td>
+      <td class="n">3,839.272</td>
+      <td class="n">10.787</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2136.html">2136</a></td>
+      <td class="n">3,938.435</td>
+      <td class="n">10.667</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2142.html">2142</a></td>
+      <td class="n">4,041.091</td>
+      <td class="n">10.764</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2148.html">2148</a></td>
+      <td class="n">4,095.112</td>
+      <td class="n">10.444</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2154.html">2154</a></td>
+      <td class="n">4,142.763</td>
+      <td class="n">10.966</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2160.html">2160</a></td>
+      <td class="n">4,189.904</td>
+      <td class="n">10.234</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2166.html">2166</a></td>
+      <td class="n">4,290.678</td>
+      <td class="n">10.724</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2172.html">2172</a></td>
+      <td class="n">4,384.974</td>
+      <td class="n">10.602</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2178.html">2178</a></td>
+      <td class="n">4,477.299</td>
+      <td class="n">10.266</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2184.html">2184</a></td>
+      <td class="n">4,531.966</td>
+      <td class="n">10.389</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2190.html">2190</a></td>
+      <td class="n">4,585.496</td>
+      <td class="n">10.609</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2196.html">2196</a></td>
+      <td class="n">4,639.485</td>
+      <td class="n">10.116</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2202.html">2202</a></td>
+      <td class="n">4,738.765</td>
+      <td class="n">10.810</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2208.html">2208</a></td>
+      <td class="n">4,833.818</td>
+      <td class="n">10.584</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2214.html">2214</a></td>
+      <td class="n">4,929.522</td>
+      <td class="n">10.445</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2220.html">2220</a></td>
+      <td class="n">4,983.793</td>
+      <td class="n">10.156</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2226.html">2226</a></td>
+      <td class="n">5,030.495</td>
+      <td class="n">10.696</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2232.html">2232</a></td>
+      <td class="n">5,077.463</td>
+      <td class="n">10.085</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2238.html">2238</a></td>
+      <td class="n">5,179.518</td>
+      <td class="n">10.273</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2244.html">2244</a></td>
+      <td class="n">5,277.426</td>
+      <td class="n">10.748</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2250.html">2250</a></td>
+      <td class="n">5,378.173</td>
+      <td class="n">10.945</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2256.html">2256</a></td>
+      <td class="n">5,433.683</td>
+      <td class="n">10.960</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2262.html">2262</a></td>
+      <td class="n">5,481.480</td>
+      <td class="n">10.716</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2268.html">2268</a></td>
+      <td class="n">5,528.396</td>
+      <td class="n">10.743</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2274.html">2274</a></td>
+      <td class="n">5,632.911</td>
+      <td class="n">10.060</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2280.html">2280</a></td>
+      <td class="n">5,732.742</td>
+      <td class="n">10.293</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2286.html">2286</a></td>
+      <td class="n">5,825.363</td>
+      <td class="n">10.040</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2292.html">2292</a></td>
+      <td class="n">5,880.337</td>
+      <td class="n">10.082</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2298.html">2298</a></td>
+      <td class="n">5,935.027</td>
+      <td class="n">10.481</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2304.html">2304</a></td>
+      <td class="n">5,990.331</td>
+      <td class="n">10.799</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2310.html">2310</a></td>
+      <td class="n">6,089.657</td>
+      <td class="n">10.670</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2316.html">2316</a></td>
+      <td class="n">6,191.434</td>
+      <td class="n">10.172</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2322.html">2322</a></td>
+      <td class="n">6,292.441</td>
+      <td class="n">10.529</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2328.html">2328</a></td>
+      <td class="n">6,344.279</td>
+      <td class="n">10.890</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2334.html">2334</a></td>
+      <td class="n">6,396.313</td>
+      <td class="n">10.771</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2340.html">2340</a></td>
+      <td class="n">6,444.270</td>
+      <td class="n">10.657</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2346.html">2346</a></td>
+      <td class="n">6,546.179</td>
+      <td class="n">10.913</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2352.html">2352</a></td>
+      <td class="n">6,646.227</td>
+      <td class="n">10.922</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2358.html">2358</a></td>
+      <td class="n">6,750.054</td>
+      <td class="n">10.448</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2364.html">2364</a></td>
+      <td class="n">6,802.837</td>
+      <td class="n">10.722</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2370.html">2370</a></td>
+      <td class="n">6,856.261</td>
+      <td class="n">10.741</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2376.html">2376</a></td>
+      <td class="n">6,909.014</td>
+      <td class="n">10.694</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2382.html">2382</a></td>
+      <td class="n">7,202.161</td>
+      <td class="n">10.721</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2388.html">2388</a></td>
+      <td class="n">7,255.046</td>
+      <td class="n">10.931</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">e2</td>
+      <td class="n"><a class="id" href="events-2394.html">2394</a></td>
+      <td class="n">7,308.119</td>
+      <td class="n">10.491</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2401.html">2401</a></td>
+      <td class="n">456.709</td>
+      <td class="n">10.006</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2407.html">2407</a></td>
+      <td class="n">553.683</td>
+      <td class="n">10.348</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2413.html">2413</a></td>
+      <td class="n">750.717</td>
+      <td class="n">10.157</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2419.html">2419</a></td>
+      <td class="n">846.073</td>
+      <td class="n">10.523</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2425.html">2425</a></td>
+      <td class="n">1,051.841</td>
+      <td class="n">10.205</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2431.html">2431</a></td>
+      <td class="n">1,143.212</td>
+      <td class="n">10.540</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2437.html">2437</a></td>
+      <td class="n">1,275.609</td>
+      <td class="n">10.233</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2443.html">2443</a></td>
+      <td class="n">1,322.229</td>
+      <td class="n">10.652</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2449.html">2449</a></td>
+      <td class="n">1,608.480</td>
+      <td class="n">10.443</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2455.html">2455</a></td>
+      <td class="n">1,656.470</td>
+      <td class="n">10.491</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2461.html">2461</a></td>
+      <td class="n">1,955.452</td>
+      <td class="n">10.173</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2467.html">2467</a></td>
+      <td class="n">2,058.918</td>
+      <td class="n">10.205</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2473.html">2473</a></td>
+      <td class="n">2,351.717</td>
+      <td class="n">10.836</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2478.html">2478</a></td>
+      <td class="n">2,441.231</td>
+      <td class="n">10.631</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2484.html">2484</a></td>
+      <td class="n">2,592.481</td>
+      <td class="n">10.987</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2490.html">2490</a></td>
+      <td class="n">2,640.388</td>
+      <td class="n">10.482</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2496.html">2496</a></td>
+      <td class="n">2,921.357</td>
+      <td class="n">10.074</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2502.html">2502</a></td>
+      <td class="n">2,968.379</td>
+      <td class="n">10.599</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2508.html">2508</a></td>
+      <td class="n">3,340.333</td>
+      <td class="n">10.271</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2514.html">2514</a></td>
+      <td class="n">3,434.471</td>
+      <td class="n">10.902</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2519.html">2519</a></td>
+      <td class="n">3,618.690</td>
+      <td class="n">10.999</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2525.html">2525</a></td>
+      <td class="n">3,789.910</td>
+      <td class="n">10.246</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2530.html">2530</a></td>
+      <td class="n">3,879.895</td>
+      <td class="n">10.607</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">f1</td>
+      <td class="n"><a class="id" href="events-2535.html">2535</a></td>
+      <td class="n">4,117.441</td>
+      <td class="n">10.369</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2542.html">2542</a></td>
+      <td class="n">456.709</td>
+      <td class="n">10.006</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2547.html">2547</a></td>
+      <td class="n">548.795</td>
+      <td class="n">10.937</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2552.html">2552</a></td>
+      <td class="n">743.053</td>
+      <td class="n">10.506</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2557.html">2557</a></td>
+      <td class="n">833.573</td>
+      <td class="n">10.157</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2562.html">2562</a></td>
+      <td class="n">1,044.558</td>
+      <td class="n">10.805</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2567.html">2567</a></td>
+      <td class="n">1,133.989</td>
+      <td class="n">10.142</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2573.html">2573</a></td>
+      <td class="n">1,276.329</td>
+      <td class="n">10.185</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2579.html">2579</a></td>
+      <td class="n">1,323.287</td>
+      <td class="n">10.245</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2584.html">2584</a></td>
+      <td class="n">1,603.249</td>
+      <td class="n">10.233</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2590.html">2590</a></td>
+      <td class="n">1,649.868</td>
+      <td class="n">10.652</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2596.html">2596</a></td>
+      <td class="n">1,954.684</td>
+      <td class="n">10.443</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2602.html">2602</a></td>
+      <td class="n">2,059.466</td>
+      <td class="n">10.491</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2608.html">2608</a></td>
+      <td class="n">2,351.266</td>
+      <td class="n">10.173</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2614.html">2614</a></td>
+      <td class="n">2,447.344</td>
+      <td class="n">10.205</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2620.html">2620</a></td>
+      <td class="n">2,592.430</td>
+      <td class="n">10.836</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2626.html">2626</a></td>
+      <td class="n">2,639.433</td>
+      <td class="n">10.880</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2631.html">2631</a></td>
+      <td class="n">2,917.296</td>
+      <td class="n">10.987</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2637.html">2637</a></td>
+      <td class="n">2,965.203</td>
+      <td class="n">10.482</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2643.html">2643</a></td>
+      <td class="n">3,337.804</td>
+      <td class="n">10.074</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2648.html">2648</a></td>
+      <td class="n">3,425.702</td>
+      <td class="n">10.850</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2653.html">2653</a></td>
+      <td class="n">3,617.937</td>
+      <td class="n">10.876</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2659.html">2659</a></td>
+      <td class="n">3,791.072</td>
+      <td class="n">10.887</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2665.html">2665</a></td>
+      <td class="n">3,885.658</td>
+      <td class="n">10.764</td>
+      <td class="">unloading</td></tr><tr>
+      <td class=""><span class="id">12-18-6-1541</span></td>
+      <td class="">g1</td>
+      <td class="n"><a class="id" href="events-2670.html">2670</a></td>
+      <td class="n">4,118.139</td>
+      <td class="n">10.586</td>
+      <td class="">unloading</td></tr></tbody>
+  </table></div>
+</div>
+
+<details style="margin-top:24px"><summary>The SQL behind this answer</summary><pre class="sql">WITH history AS (
+    SELECT run_id, machine_id, event_id, timestamp_start, transport_time,
+           lag(phase) OVER (
+               PARTITION BY run_id, machine_id
+               ORDER BY timestamp_start, source_row
+           ) AS prior_phase
+    FROM machine_state_events
+)
+SELECT run_id, machine_id, event_id,
+       round(timestamp_start::numeric, 3) AS start_time,
+       round(transport_time::numeric, 3) AS transport_time, prior_phase
+FROM history WHERE transport_time &gt; %(threshold)s
+  AND (%(run_filter)s = &#39;&#39; OR run_id = %(run_filter)s)
+ORDER BY run_id, machine_id, timestamp_start, event_id</pre></details>
+
+</main>
+</div>
+<script src="static/demo.js"></script>
+</body>
+</html>

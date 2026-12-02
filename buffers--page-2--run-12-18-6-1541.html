@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buffer records · Fab Execution Intelligence</title>
+<link rel="preload" href="static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+
+<div class="app" id="app">
+<nav class="sidebar" aria-label="Main">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><b>Fab Execution<br>Intelligence</b></a>
+  <div class="scope"><b>Two-Stage Mini-Fab</b>18 runs · 12 machines</div>
+  <div class="group-label">Monitor</div>
+  <a class="nav-item" href="index.html" >Overview</a>
+  <a class="nav-item" href="analytics.html" data-missing="1" >Operational requests</a>
+  <a class="nav-item" href="assistant.html" >Ask the assistant</a>
+  <div class="group-label">Records</div>
+  <a class="nav-item" href="runs.html" >Simulation runs</a>
+  <a class="nav-item" href="machines.html" >Machines</a>
+  <a class="nav-item" href="events.html" >State events</a>
+  <a class="nav-item" href="buffers.html" aria-current=page>Buffer records</a>
+  <div class="group-label">Database</div>
+  <a class="nav-item" href="tools.html" data-missing="1" >KPI and SQL tools</a>
+  <a class="nav-item" href="schema.html" >Schema</a>
+  <div class="bottom">CSE 412 · Team 27</div>
+</nav>
+<header class="topbar">
+  <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
+  <a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><span>Fab Execution Intelligence</span></a>
+  <form action="go.html" data-path="/go" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
+  <span class="status"><span class="dot off"></span>Static demo · 3 sample runs</span>
+</header>
+<main class="sheet">
+  <div class="flash demo" role="note"><span><b>Static demo.</b> Three sample runs are preloaded and every page is read-only. Editing, other filters and the assistant need the full app: <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence#quick-start">run it locally</a>.</span></div>
+  <div class="flash err" id="demo-toast" hidden role="status"></div>
+  
+    
+  
+  
+<div class="title-row"><div><h1>Buffer records</h1>
+  <p class="sub">288 snapshots of wafer tokens waiting in a machine's input buffer (i_in) or leaving on its output ports.</p></div></div>
+<form data-path="/buffers" class="filters" method="get" style="margin-bottom:20px">
+  <label>Run <select name="run"><option value="">All runs</option><option >0-18-0-664</option><option >0-6-0-235</option><option >0-9-3-484</option><option selected>12-18-6-1541</option><option >12-24-0-1417</option><option >12-6-0-729</option><option >18-0-0-665</option><option >2-3-1-240</option><option >27-0-9-1496</option><option >3-2-1-241</option><option >3-3-0-256</option><option >36-0-0-1307</option><option >6-0-0-235</option><option >6-12-0-760</option><option >6-6-0-508</option><option >6-9-3-701</option><option >9-0-3-501</option><option >9-9-0-774</option></select></label>
+  <label>Machine <select name="machine"><option value="">All</option><option >a1</option><option >a2</option><option >b1</option><option >b2</option><option >c1</option><option >c2</option><option >d1</option><option >d2</option><option >e1</option><option >e2</option><option >f1</option><option >g1</option></select></label>
+  <label>At least N waiting <input name="min_tokens" value="" size="4"></label>
+  <label>Follow a wafer <input name="token" value="" size="7" placeholder="Pb12"></label>
+  <button class="btn" type="submit">Filter</button><a class="btn ghost" href="buffers.html">Reset</a>
+</form>
+<div class="table-wrap"><table>
+  <thead><tr><th class="n">Record</th><th class="n">Event</th><th>Run</th><th>Machine</th><th>Phase</th><th class="n">At time</th><th class="n">Waiting</th><th>Input buffer i_in</th><th>Output ports</th></tr></thead>
+  <tbody>
+  <tr><td class="n id">339</td><td class="n"><a class="id" href="events-1589.html">1589</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">466.72</td><td class="n">3</td>
+    <td><span class="tok">TW0</span><span class="tok">Pa0</span><span class="tok">Pb0</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">340</td><td class="n"><a class="id" href="events-1593.html">1593</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">531.82</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pb0</span><span class="tok">Pa0</span><span class="tok">TW0</span></td></tr>
+  
+  <tr><td class="n id">341</td><td class="n"><a class="id" href="events-1594.html">1594</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">564.03</td><td class="n">3</td>
+    <td><span class="tok">Pb1</span><span class="tok">Pa1</span><span class="tok">Pa2</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">342</td><td class="n"><a class="id" href="events-1598.html">1598</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">630.93</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pa2</span><span class="tok">Pa1</span><span class="tok">Pb1</span></td></tr>
+  
+  <tr><td class="n id">343</td><td class="n"><a class="id" href="events-1599.html">1599</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">630.93</td><td class="n">3</td>
+    <td><span class="tok">Pa5</span><span class="tok">Pb3</span><span class="tok">Pa4</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">344</td><td class="n"><a class="id" href="events-1603.html">1603</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">695.22</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">l_3_out</span> <span class="tok">Pa4</span><span class="tok">Pb3</span><span class="tok">Pa5</span></td></tr>
+  
+  <tr><td class="n id">345</td><td class="n"><a class="id" href="events-1604.html">1604</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">760.87</td><td class="n">3</td>
+    <td><span class="tok">TW1</span><span class="tok">Pb2</span><span class="tok">Pa3</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">346</td><td class="n"><a class="id" href="events-1608.html">1608</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">824.93</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pa3</span><span class="tok">Pb2</span><span class="tok">TW1</span></td></tr>
+  
+  <tr><td class="n id">347</td><td class="n"><a class="id" href="events-1609.html">1609</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">856.60</td><td class="n">3</td>
+    <td><span class="tok">Pa5</span><span class="tok">Pb3</span><span class="tok">Pa4</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">348</td><td class="n"><a class="id" href="events-1613.html">1613</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">922.17</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pa4</span><span class="tok">Pb3</span><span class="tok">Pa5</span></td></tr>
+  
+  <tr><td class="n id">349</td><td class="n"><a class="id" href="events-1614.html">1614</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">922.17</td><td class="n">3</td>
+    <td><span class="tok">Pa8</span><span class="tok">Pb5</span><span class="tok">Pa7</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">350</td><td class="n"><a class="id" href="events-1618.html">1618</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">986.54</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">l_3_out</span> <span class="tok">Pa7</span><span class="tok">Pb5</span><span class="tok">Pa8</span></td></tr>
+  
+  <tr><td class="n id">351</td><td class="n"><a class="id" href="events-1619.html">1619</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">1,062.05</td><td class="n">3</td>
+    <td><span class="tok">TW2</span><span class="tok">Pb4</span><span class="tok">Pa6</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">352</td><td class="n"><a class="id" href="events-1623.html">1623</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">1,126.50</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pa6</span><span class="tok">Pb4</span><span class="tok">TW2</span></td></tr>
+  
+  <tr><td class="n id">353</td><td class="n"><a class="id" href="events-1624.html">1624</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">1,153.75</td><td class="n">3</td>
+    <td><span class="tok">Pa8</span><span class="tok">Pb5</span><span class="tok">Pa7</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">354</td><td class="n"><a class="id" href="events-1628.html">1628</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">1,216.63</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pa7</span><span class="tok">Pb5</span><span class="tok">Pa8</span></td></tr>
+  
+  <tr><td class="n id">355</td><td class="n"><a class="id" href="events-1629.html">1629</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">1,890.70</td><td class="n">3</td>
+    <td><span class="tok">Pa9</span><span class="tok">TW3</span><span class="tok">Pb6</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">356</td><td class="n"><a class="id" href="events-1633.html">1633</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">1,955.53</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">l_3_out</span> <span class="tok">Pb6</span><span class="tok">TW3</span><span class="tok">Pa9</span></td></tr>
+  
+  <tr><td class="n id">357</td><td class="n"><a class="id" href="events-1634.html">1634</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">2,069.96</td><td class="n">3</td>
+    <td><span class="tok">Pb6</span><span class="tok">TW3</span><span class="tok">Pa9</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">358</td><td class="n"><a class="id" href="events-1638.html">1638</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">2,134.65</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pa9</span><span class="tok">TW3</span><span class="tok">Pb6</span></td></tr>
+  
+  <tr><td class="n id">359</td><td class="n"><a class="id" href="events-1639.html">1639</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">2,199.73</td><td class="n">3</td>
+    <td><span class="tok">Pa11</span><span class="tok">Pb7</span><span class="tok">Pa10</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">360</td><td class="n"><a class="id" href="events-1643.html">1643</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">2,264.89</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">l_3_out</span> <span class="tok">Pa10</span><span class="tok">Pb7</span><span class="tok">Pa11</span></td></tr>
+  
+  <tr><td class="n id">361</td><td class="n"><a class="id" href="events-1644.html">1644</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">2,362.55</td><td class="n">3</td>
+    <td><span class="tok">Pb7</span><span class="tok">Pa11</span><span class="tok">Pa10</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">362</td><td class="n"><a class="id" href="events-1648.html">1648</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">2,427.30</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pa10</span><span class="tok">Pa11</span><span class="tok">Pb7</span></td></tr>
+  
+  <tr><td class="n id">363</td><td class="n"><a class="id" href="events-1649.html">1649</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">2,457.55</td><td class="n">3</td>
+    <td><span class="tok">TW4</span><span class="tok">Pb9</span><span class="tok">Pb8</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">364</td><td class="n"><a class="id" href="events-1653.html">1653</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">2,522.33</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pb8</span><span class="tok">Pb9</span><span class="tok">TW4</span></td></tr>
+  
+  <tr><td class="n id">365</td><td class="n"><a class="id" href="events-1654.html">1654</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">3,182.30</td><td class="n">3</td>
+    <td><span class="tok">Pb11</span><span class="tok">TW5</span><span class="tok">Pb10</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">366</td><td class="n"><a class="id" href="events-1658.html">1658</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">3,248.83</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">l_3_out</span> <span class="tok">Pb10</span><span class="tok">TW5</span><span class="tok">Pb11</span></td></tr>
+  
+  <tr><td class="n id">367</td><td class="n"><a class="id" href="events-1659.html">1659</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">3,350.60</td><td class="n">3</td>
+    <td><span class="tok">TW5</span><span class="tok">Pb11</span><span class="tok">Pb10</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">368</td><td class="n"><a class="id" href="events-1663.html">1663</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">3,415.44</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pb10</span><span class="tok">Pb11</span><span class="tok">TW5</span></td></tr>
+  
+  <tr><td class="n id">369</td><td class="n"><a class="id" href="events-1664.html">1664</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">3,445.37</td><td class="n">3</td>
+    <td><span class="tok">Pb14</span><span class="tok">Pb12</span><span class="tok">Pb13</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">370</td><td class="n"><a class="id" href="events-1668.html">1668</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">3,509.14</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pb13</span><span class="tok">Pb12</span><span class="tok">Pb14</span></td></tr>
+  
+  <tr><td class="n id">371</td><td class="n"><a class="id" href="events-1669.html">1669</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">3,629.69</td><td class="n">3</td>
+    <td><span class="tok">Pb16</span><span class="tok">Pb17</span><span class="tok">Pb15</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">372</td><td class="n"><a class="id" href="events-1673.html">1673</a></td>
+    <td class="id">12-18-6-1541</td><td>c1</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">3,696.03</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pb15</span><span class="tok">Pb17</span><span class="tok">Pb16</span></td></tr>
+  
+  <tr><td class="n id">373</td><td class="n"><a class="id" href="events-1675.html">1675</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">1,588.02</td><td class="n">3</td>
+    <td><span class="tok">Pb1</span><span class="tok">TW0</span><span class="tok">Pb0</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">374</td><td class="n"><a class="id" href="events-1679.html">1679</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">1,652.73</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">l_3_out</span> <span class="tok">Pb0</span><span class="tok">TW0</span><span class="tok">Pb1</span></td></tr>
+  
+  <tr><td class="n id">375</td><td class="n"><a class="id" href="events-1680.html">1680</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">1,917.76</td><td class="n">3</td>
+    <td><span class="tok">TW1</span><span class="tok">Pa3</span><span class="tok">Pa4</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">376</td><td class="n"><a class="id" href="events-1684.html">1684</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">1,982.87</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">l_3_out</span> <span class="tok">Pa4</span><span class="tok">Pa3</span><span class="tok">TW1</span></td></tr>
+  
+  <tr><td class="n id">377</td><td class="n"><a class="id" href="events-1685.html">1685</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">1,982.87</td><td class="n">3</td>
+    <td><span class="tok">Pb4</span><span class="tok">Pb3</span><span class="tok">Pb2</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">378</td><td class="n"><a class="id" href="events-1689.html">1689</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">2,049.76</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">l_3_out</span> <span class="tok">Pb2</span><span class="tok">Pb3</span><span class="tok">Pb4</span></td></tr>
+  
+  <tr><td class="n id">379</td><td class="n"><a class="id" href="events-1690.html">1690</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">2,227.55</td><td class="n">3</td>
+    <td><span class="tok">Pa1</span><span class="tok">Pa2</span><span class="tok">Pa0</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">380</td><td class="n"><a class="id" href="events-1694.html">1694</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">2,291.84</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pa0</span><span class="tok">Pa2</span><span class="tok">Pa1</span></td></tr>
+  
+  <tr><td class="n id">381</td><td class="n"><a class="id" href="events-1695.html">1695</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">2,666.74</td><td class="n">3</td>
+    <td><span class="tok">TW1</span><span class="tok">Pa3</span><span class="tok">Pa4</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">382</td><td class="n"><a class="id" href="events-1699.html">1699</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">2,730.80</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pa4</span><span class="tok">Pa3</span><span class="tok">TW1</span></td></tr>
+  
+  <tr><td class="n id">383</td><td class="n"><a class="id" href="events-1700.html">1700</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">2,901.12</td><td class="n">3</td>
+    <td><span class="tok">Pa8</span><span class="tok">Pa9</span><span class="tok">Pa7</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">384</td><td class="n"><a class="id" href="events-1704.html">1704</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">2,966.69</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">l_3_out</span> <span class="tok">Pa7</span><span class="tok">Pa9</span><span class="tok">Pa8</span></td></tr>
+  
+  <tr><td class="n id">385</td><td class="n"><a class="id" href="events-1705.html">1705</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">3,139.97</td><td class="n">3</td>
+    <td><span class="tok">Pb4</span><span class="tok">Pb3</span><span class="tok">Pb2</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">386</td><td class="n"><a class="id" href="events-1709.html">1709</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">3,204.34</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">d_5_out</span> <span class="tok">Pb2</span><span class="tok">Pb3</span><span class="tok">Pb4</span></td></tr>
+  
+  <tr><td class="n id">387</td><td class="n"><a class="id" href="events-1710.html">1710</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">3,263.30</td><td class="n">3</td>
+    <td><span class="tok">Pa10</span><span class="tok">Pa11</span><span class="tok">TW4</span></td>
+    <td><span class="dash">–</span></td></tr>
+  
+  <tr><td class="n id">388</td><td class="n"><a class="id" href="events-1714.html">1714</a></td>
+    <td class="id">12-18-6-1541</td><td>c2</td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">3,327.76</td><td class="n">0</td>
+    <td><span class="dash">–</span></td>
+    <td><span class="muted">l_3_out</span> <span class="tok">TW4</span><span class="tok">Pa11</span><span class="tok">Pa10</span></td></tr>
+  </tbody>
+</table></div>
+<div class="pager">
+  <span>51–100 of 288</span>
+  <span><a class="btn sm" href="buffers--run-12-18-6-1541.html">Previous</a>
+  <a class="btn sm" href="buffers--page-3--run-12-18-6-1541.html" data-missing="1">Next</a></span>
+</div>
+
+</main>
+</div>
+<script src="static/demo.js"></script>
+</body>
+</html>

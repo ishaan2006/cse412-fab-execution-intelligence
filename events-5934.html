@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event 5934 · Fab Execution Intelligence</title>
+<link rel="preload" href="static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+
+<div class="app" id="app">
+<nav class="sidebar" aria-label="Main">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><b>Fab Execution<br>Intelligence</b></a>
+  <div class="scope"><b>Two-Stage Mini-Fab</b>18 runs · 12 machines</div>
+  <div class="group-label">Monitor</div>
+  <a class="nav-item" href="index.html" >Overview</a>
+  <a class="nav-item" href="analytics.html" data-missing="1" >Operational requests</a>
+  <a class="nav-item" href="assistant.html" >Ask the assistant</a>
+  <div class="group-label">Records</div>
+  <a class="nav-item" href="runs.html" >Simulation runs</a>
+  <a class="nav-item" href="machines.html" >Machines</a>
+  <a class="nav-item" href="events.html" aria-current=page>State events</a>
+  <a class="nav-item" href="buffers.html" >Buffer records</a>
+  <div class="group-label">Database</div>
+  <a class="nav-item" href="tools.html" data-missing="1" >KPI and SQL tools</a>
+  <a class="nav-item" href="schema.html" >Schema</a>
+  <div class="bottom">CSE 412 · Team 27</div>
+</nav>
+<header class="topbar">
+  <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
+  <a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><span>Fab Execution Intelligence</span></a>
+  <form action="go.html" data-path="/go" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
+  <span class="status"><span class="dot off"></span>Static demo · 3 sample runs</span>
+</header>
+<main class="sheet">
+  <div class="flash demo" role="note"><span><b>Static demo.</b> Three sample runs are preloaded and every page is read-only. Editing, other filters and the assistant need the full app: <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence#quick-start">run it locally</a>.</span></div>
+  <div class="flash err" id="demo-toast" hidden role="status"></div>
+  
+    
+  
+  
+<div class="title-row"><div>
+  <div class="crumb"><a href="runs-27-0-9-1496.html">Run 27-0-9-1496</a> / <a href="events--machine-c2--run-27-0-9-1496.html">c2</a></div>
+  <h1>Event 5934: c2 idle</h1>
+  <p class="sub">From 2,973.135 to 2,982.982 on machine c2 (stage 2, type C).</p></div>
+  <div class="actions"><a class="btn" href="events-5934-edit.html" data-missing="1">Edit</a>
+    <form class="inline" method="post" action="events-5934-delete.html" data-path="/events/5934/delete"
+          onsubmit="return confirm('Delete event 5934? Its buffer record is deleted too.')"><button class="btn danger">Delete</button></form></div></div>
+<div class="cols2">
+<section class="panel"><header><h2>State interval</h2></header>
+  <div class="kv">
+    <div>Phase</div><div><span class="ph"><i style="background:#eef1f3"></i>idle</span></div>
+    <div>Start</div><div class="num">2,973.135</div>
+    <div>End</div><div class="num">2,982.982</div>
+    <div>Duration</div><div class="num">9.847</div>
+    <div>Step</div><div><span class="dash">–</span> <span class="muted">not a processing step</span></div>
+    <div>Processing time</div><div><span class="dash">–</span> <span class="muted">not a processing step</span></div>
+    <div>Transport time</div><div><span class="dash">–</span> <span class="muted">not transporting</span></div>
+    <div>Source CSV row</div><div class="num">805</div>
+  </div>
+</section>
+<section class="panel"><header><h2>Buffer snapshot</h2>
+  <span><a class="btn ghost sm" href="buffers-1296-edit.html" data-missing="1">Edit</a>
+    <form class="inline" method="post" action="buffers-1296-delete.html" data-path="/buffers/1296/delete"><button class="btn ghost sm">Delete</button></form></span></header>
+  
+  <div class="kv">
+    <div>Record</div><div class="id">#1296</div>
+    <div>Input buffer i_in</div><div><span class="dash">–</span>
+      </div>
+    <div>Output ports</div><div><div><span class="muted">l_3_out</span> <span class="tok">Pa12</span><span class="tok">TW4</span><span class="tok">Pa11</span></div></div>
+  </div>
+  
+</section>
+</div>
+<section class="panel" style="margin-top:24px"><header><h2>States before and after on c2</h2></header>
+  <table><thead><tr><th class="n">Event</th><th>Phase</th><th class="n">Start</th><th class="n">End</th><th class="n">Duration</th></tr></thead>
+  <tbody><tr >
+    <td class="n"><a class="id" href="events-5933.html">5933</a></td><td><span class="ph"><i style="background:#d68910"></i>transporting</span></td>
+    <td class="n">2,971.03</td><td class="n">2,973.13</td><td class="n">2.11</td></tr><tr style="font-weight:600">
+    <td class="n"><a class="id" href="events-5934.html">5934</a></td><td><span class="ph"><i style="background:#eef1f3"></i>idle</span></td>
+    <td class="n">2,973.13</td><td class="n">2,982.98</td><td class="n">9.85</td></tr><tr >
+    <td class="n"><a class="id" href="events-5935.html">5935</a></td><td><span class="ph"><i style="background:#8fd0dd"></i>loading</span></td>
+    <td class="n">2,982.98</td><td class="n">2,998.85</td><td class="n">15.87</td></tr></tbody></table>
+</section>
+
+</main>
+</div>
+<script src="static/demo.js"></script>
+</body>
+</html>

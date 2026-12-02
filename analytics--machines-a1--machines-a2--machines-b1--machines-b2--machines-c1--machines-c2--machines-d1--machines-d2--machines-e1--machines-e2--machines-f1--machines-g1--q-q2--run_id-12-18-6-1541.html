@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utilization · Fab Execution Intelligence</title>
+<link rel="preload" href="static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+
+<div class="app" id="app">
+<nav class="sidebar" aria-label="Main">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><b>Fab Execution<br>Intelligence</b></a>
+  <div class="scope"><b>Two-Stage Mini-Fab</b>18 runs · 12 machines</div>
+  <div class="group-label">Monitor</div>
+  <a class="nav-item" href="index.html" >Overview</a>
+  <a class="nav-item" href="analytics.html" data-missing="1" aria-current=page>Operational requests</a>
+  <a class="nav-item" href="assistant.html" >Ask the assistant</a>
+  <div class="group-label">Records</div>
+  <a class="nav-item" href="runs.html" >Simulation runs</a>
+  <a class="nav-item" href="machines.html" >Machines</a>
+  <a class="nav-item" href="events.html" >State events</a>
+  <a class="nav-item" href="buffers.html" >Buffer records</a>
+  <div class="group-label">Database</div>
+  <a class="nav-item" href="tools.html" data-missing="1" >KPI and SQL tools</a>
+  <a class="nav-item" href="schema.html" >Schema</a>
+  <div class="bottom">CSE 412 · Team 27</div>
+</nav>
+<header class="topbar">
+  <button class="btn ghost menu-toggle" type="button" onclick="document.getElementById('app').classList.toggle('nav-open')" aria-label="Menu">Menu</button>
+  <a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0e5a6e"/><path d="M8.2 22.1 15.8 22.1" stroke="#f3f6f7" stroke-width="3"/><g fill="#f3f6f7"><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><rect x="13" y="13" width="4" height="4" rx=".6" opacity=".55"/></g></svg><span>Fab Execution Intelligence</span></a>
+  <form action="go.html" data-path="/go" role="search"><input name="q" placeholder="Go to a run, machine or event number" aria-label="Go to a run, machine or event"></form>
+  <span class="status"><span class="dot off"></span>Static demo · 3 sample runs</span>
+</header>
+<main class="sheet">
+  <div class="flash demo" role="note"><span><b>Static demo.</b> Three sample runs are preloaded and every page is read-only. Editing, other filters and the assistant need the full app: <a href="https://github.com/ishaan2006/cse412-fab-execution-intelligence#quick-start">run it locally</a>.</span></div>
+  <div class="flash err" id="demo-toast" hidden role="status"></div>
+  
+    
+  
+  
+<div class="title-row"><div><h1>Operational requests</h1>
+  <p class="sub">The five questions from our proposal, each answered by one SQL query on a read-only connection.</p></div></div>
+<nav class="tabs"><a href="analytics--q-q1.html" >Idle time</a><a href="analytics--q-q2.html" aria-selected=true>Utilization</a><a href="analytics--q-q3.html" >Long transfers</a><a href="analytics--q-q4.html" >Slowest steps</a><a href="analytics--q-q5.html" >Buffer backlog</a></nav>
+<div class="title-row" style="margin-bottom:16px"><div><h2 style="font-size:16px;font-weight:600">How busy was each selected machine over its observed span?</h2>
+  <p class="sub">Asked by the process engineer. 12 rows.</p></div>
+  <div class="actions"><a class="btn" href="analytics-export.csv--machines-a1--machines-a2--machines-b1--machines-b2--machines-c1--machines-c2--machines-d1--machines-d2--machines-e1--machines-e2--machines-f1--machines-g1--q-q2--run_id-12-18-6-1541.html" data-missing="1">Download CSV</a></div></div>
+<form data-path="/analytics" class="filters" method="get" style="margin-bottom:24px">
+  <input type="hidden" name="q" value="q2">
+  <label>Run <select name="run_id"><option >0-18-0-664</option><option >0-6-0-235</option><option >0-9-3-484</option><option selected>12-18-6-1541</option><option >12-24-0-1417</option><option >12-6-0-729</option><option >18-0-0-665</option><option >2-3-1-240</option><option >27-0-9-1496</option><option >3-2-1-241</option><option >3-3-0-256</option><option >36-0-0-1307</option><option >6-0-0-235</option><option >6-12-0-760</option><option >6-6-0-508</option><option >6-9-3-701</option><option >9-0-3-501</option><option >9-9-0-774</option></select></label>
+  <label>Machines <select name="machines" multiple size="3"><option selected>a1</option><option selected>a2</option><option selected>b1</option><option selected>b2</option><option selected>c1</option><option selected>c2</option><option selected>d1</option><option selected>d2</option><option selected>e1</option><option selected>e2</option><option selected>f1</option><option selected>g1</option></select></label>
+  
+  
+  
+  
+  <button class="btn primary" type="submit">Run query</button>
+</form>
+
+
+<div class="cols2">
+  <section class="panel"><header><h2>Utilization</h2></header><svg viewBox="0 0 560 336" class="chart" role="img"><text x="0" y="18" class="lbl">a1</text><rect x="80" y="6" width="241.41" height="16" fill="#0e5a6e"/><text x="329.41" y="18" class="lbl">6.19%</text><text x="0" y="46" class="lbl">a2</text><rect x="80" y="34" width="294.45" height="16" fill="#0e5a6e"/><text x="382.45" y="46" class="lbl">7.55%</text><text x="0" y="74" class="lbl">b1</text><rect x="80" y="62" width="234.78" height="16" fill="#0e5a6e"/><text x="322.78" y="74" class="lbl">6.02%</text><text x="0" y="102" class="lbl">b2</text><rect x="80" y="90" width="181.74" height="16" fill="#0e5a6e"/><text x="269.74" y="102" class="lbl">4.66%</text><text x="0" y="130" class="lbl">c1</text><rect x="80" y="118" width="43.68" height="16" fill="#0e5a6e"/><text x="131.68" y="130" class="lbl">1.12%</text><text x="0" y="158" class="lbl">c2</text><rect x="80" y="146" width="43.68" height="16" fill="#0e5a6e"/><text x="131.68" y="158" class="lbl">1.12%</text><text x="0" y="186" class="lbl">d1</text><rect x="80" y="174" width="14.82" height="16" fill="#0e5a6e"/><text x="102.82" y="186" class="lbl">0.38%</text><text x="0" y="214" class="lbl">d2</text><rect x="80" y="202" width="14.82" height="16" fill="#0e5a6e"/><text x="102.82" y="214" class="lbl">0.38%</text><text x="0" y="242" class="lbl">e1</text><rect x="80" y="230" width="63.57" height="16" fill="#0e5a6e"/><text x="151.57" y="242" class="lbl">1.63%</text><text x="0" y="270" class="lbl">e2</text><rect x="80" y="258" width="191.88" height="16" fill="#0e5a6e"/><text x="279.88" y="270" class="lbl">4.92%</text><text x="0" y="298" class="lbl">f1</text><rect x="80" y="286" width="64.74" height="16" fill="#0e5a6e"/><text x="152.74" y="298" class="lbl">1.66%</text><text x="0" y="326" class="lbl">g1</text><rect x="80" y="314" width="64.35" height="16" fill="#0e5a6e"/><text x="152.35" y="326" class="lbl">1.65%</text></svg></section>
+  <div class="table-wrap"><table>
+    <thead><tr><th class="">Machine id</th><th class="n">Busy time</th><th class="n">Total span</th><th class="n">Utilization pct</th></tr></thead>
+    <tbody><tr>
+      <td class="">a1</td>
+      <td class="n">3,094.34</td>
+      <td class="n">50,000.00</td>
+      <td class="n">6.19</td></tr><tr>
+      <td class="">a2</td>
+      <td class="n">3,776.92</td>
+      <td class="n">50,000.00</td>
+      <td class="n">7.55</td></tr><tr>
+      <td class="">b1</td>
+      <td class="n">3,010.01</td>
+      <td class="n">50,000.00</td>
+      <td class="n">6.02</td></tr><tr>
+      <td class="">b2</td>
+      <td class="n">2,329.91</td>
+      <td class="n">50,000.00</td>
+      <td class="n">4.66</td></tr><tr>
+      <td class="">c1</td>
+      <td class="n">561.88</td>
+      <td class="n">50,000.00</td>
+      <td class="n">1.12</td></tr><tr>
+      <td class="">c2</td>
+      <td class="n">561.88</td>
+      <td class="n">50,000.00</td>
+      <td class="n">1.12</td></tr><tr>
+      <td class="">d1</td>
+      <td class="n">188.47</td>
+      <td class="n">50,000.00</td>
+      <td class="n">0.38</td></tr><tr>
+      <td class="">d2</td>
+      <td class="n">188.47</td>
+      <td class="n">50,000.00</td>
+      <td class="n">0.38</td></tr><tr>
+      <td class="">e1</td>
+      <td class="n">815.27</td>
+      <td class="n">50,000.00</td>
+      <td class="n">1.63</td></tr><tr>
+      <td class="">e2</td>
+      <td class="n">2,462.19</td>
+      <td class="n">50,000.00</td>
+      <td class="n">4.92</td></tr><tr>
+      <td class="">f1</td>
+      <td class="n">828.72</td>
+      <td class="n">50,000.00</td>
+      <td class="n">1.66</td></tr><tr>
+      <td class="">g1</td>
+      <td class="n">826.23</td>
+      <td class="n">50,000.00</td>
+      <td class="n">1.65</td></tr></tbody>
+  </table></div>
+</div>
+
+<details style="margin-top:24px"><summary>The SQL behind this answer</summary><pre class="sql">WITH totals AS (
+    SELECT machine_id,
+           sum(CASE WHEN phase LIKE &#39;busy\_%&#39; THEN duration ELSE 0 END) AS busy,
+           max(timestamp_end) - min(timestamp_start) AS span
+    FROM machine_state_events
+    WHERE run_id = %(run_id)s AND machine_id = ANY(%(machines)s)
+    GROUP BY machine_id
+)
+SELECT machine_id, round(busy::numeric, 2) AS busy_time,
+       round(span::numeric, 2) AS total_span,
+       (100 * busy / nullif(span, 0))::numeric(5,2) AS utilization_pct
+FROM totals ORDER BY machine_id</pre></details>
+
+</main>
+</div>
+<script src="static/demo.js"></script>
+</body>
+</html>
